@@ -1,170 +1,146 @@
-# Reto 01 — Sistema de integración de datos
+# 1. Descripción del Proyecto
 
-**Documentación técnica · Proyecto ETHAZI · Departamento de IT**
+## 1.1. Introducción
 
-Bienvenido a la documentación oficial del Reto 01. En esta wiki se recoge la arquitectura, la configuración, el funcionamiento y el uso del sistema desarrollado para integrar diferentes bases de datos mediante un backend centralizado y varias aplicaciones cliente.
+El proyecto ETHAZI correspondiente al Reto 01 consiste en el desarrollo de un sistema de interconexión de datos capaz de integrar diferentes bases de datos relacionales en una arquitectura común. Su finalidad es facilitar el acceso, la consulta, la gestión y la persistencia de información procedente de distintos sistemas, independientemente設備の tecnología de base de datos utilizada.
+
+La solución se basa en un backend desarrollado en Python que centraliza la lógica de acceso a datos y expone sus funcionalidades mediante una API. A través de esta arquitectura, las aplicaciones cliente pueden consultar y gestionar información sin necesidad de implementar directamente la lógica de conexión con cada base de datos.
+
+El proyecto se complementa con tres clientes: una aplicación de escritorio desarrollada con JavaFX, una aplicación móvil para Android y una aplicación interactiva desarrollada en Unity. Cada cliente proporciona una forma diferente de acceder a la información del sistema.
 
 ---
 
-## 1. Descripción del proyecto
+## 1.2. Contexto y Problemática
 
-El objetivo del proyecto es desarrollar un sistema de integración de datos capaz de trabajar con diferentes sistemas gestores de bases de datos, unificando el acceso a la información mediante una API desarrollada en Python.
+En los sistemas informáticos es habitual que la información se encuentre distribuida entre diferentes bases de datos, cada una con sus propias características, configuraciones y mecanismos de acceso. Esta diversidad puede dificultar la comunicación entre aplicaciones, la reutilización de código y la centralización de la información.
 
-La solución está organizada por capas para separar la lógica de negocio, el acceso a datos, la persistencia y las interfaces de usuario. Esta arquitectura permite centralizar las operaciones, reutilizar servicios y facilitar el mantenimiento y la ampliación del sistema.
+El reto consiste en desarrollar una solución que permita trabajar con sistemas de bases de datos heterogéneos mediante una estructura unificada, evitando duplicaciones innecesarias de lógica y facilitando el mantenimiento del software.
 
-El proyecto incluye un backend con API REST, conectores de bases de datos, sistemas de persistencia central y diferentes clientes para consultar e interactuar con la información.
+Para responder a esta necesidad, el proyecto plantea una arquitectura modular en la que las conexiones, las operaciones de acceso a datos, los servicios y la exposición de funcionalidades se organizan en capas diferenciadas.
 
-## 2. Objetivos principales
+---
 
-- Integrar bases de datos relacionales heterogéneas.
-- Centralizar la lógica de acceso a datos mediante Python.
-- Exponer operaciones de consulta e integración a través de una API REST.
-- Persistir la información en sistemas centrales.
-- Reutilizar servicios y evitar duplicaciones innecesarias de código.
-- Proporcionar interfaces de usuario mediante aplicaciones de escritorio, móvil y una experiencia interactiva en Unity.
-- Garantizar una configuración reproducible y documentar las pruebas y decisiones técnicas del desarrollo.
+## 1.3. Objetivos del Proyecto
 
-## 3. Componentes del sistema
+El objetivo principal es desarrollar un sistema funcional de integración de datos que cumpla los requisitos técnicos establecidos en el pliego del Reto 01.
 
-### Backend y API
+Los objetivos específicos son:
 
-Desarrollado en Python con FastAPI. Gestiona las conexiones, coordina las operaciones de acceso a datos y expone los endpoints necesarios para consultar, integrar y diagnosticar el sistema.
+* **Integración de bases de datos:** Permitir la conexión y lectura de información desde Apache Derby, HSQLDB, H2 y Oracle.
+* **Centralización de la información:** Almacenar los datos obtenidos en los sistemas centrales previstos, MySQL o MariaDB y SQLite.
+* **Desarrollo del backend:** Implementar en Python la lógica de conexión, acceso a datos y tratamiento de la información.
+* **Exposición de una API:** Proporcionar endpoints para consultar datos, propagar información y comprobar el estado del servicio.
+* **Reutilización de código:** Desarrollar servicios comunes que puedan trabajar con diferentes conectores mediante configuración o adaptación.
+* **Desarrollo de aplicaciones cliente:** Proporcionar interfaces de acceso mediante JavaFX, Android y Unity.
+* **Persistencia local móvil:** Permitir que Android recupere información previamente almacenada en SQLite cuando no exista conexión, siempre que los datos estén disponibles en la caché.
+* **Validación y consistencia:** Comprobar que la información conserva la correspondencia esperada durante su lectura, transformación, almacenamiento y consulta.
+* **Calidad y mantenibilidad:** Organizar el proyecto de forma modular, documentar las decisiones técnicas y utilizar Git para el control de versiones y el trabajo colaborativo.
 
-### Bases de datos de origen
+---
 
-El sistema contempla los siguientes conectores:
+## 1.4. Alcance Funcional
 
-- Apache Derby
-- HSQLDB
-- H2
-- Oracle
+El sistema contempla las siguientes funcionalidades principales:
 
-### Persistencia central
+### Integración y acceso a datos
 
-El proyecto contempla dos sistemas de almacenamiento central:
+El backend permite centralizar el acceso a las bases de datos de origen. La lógica de conexión y consulta se gestiona desde Python, con el objetivo de mantener una estructura común para trabajar con diferentes tecnologías.
 
-- MySQL o MariaDB.
-- SQLite.
+### Tratamiento y persistencia
 
-Su función es almacenar los datos integrados y permitir su consulta posterior, manteniendo la información disponible después de reiniciar los servicios.
+La información obtenida desde los conectores se procesa y se almacena en los sistemas centrales definidos en el proyecto. Posteriormente, los datos almacenados pueden consultarse para verificar su disponibilidad y consistencia.
+
+### API de comunicación
+
+La API actúa como punto de acceso a las funcionalidades del backend. Permite que los clientes se comuniquen con el sistema mediante peticiones HTTP y ofrece un mecanismo de diagnóstico para comprobar que el servicio está operativo.
 
 ### Aplicación de escritorio
 
-Cliente desarrollado con JavaFX para consultar y gestionar información de las bases de datos mediante las operaciones implementadas.
+El cliente JavaFX proporciona una interfaz para consultar y gestionar registros de las bases de datos disponibles, incluyendo las operaciones CRUD implementadas: creación, lectura, actualización y eliminación.
 
 ### Aplicación móvil
 
-Cliente Android orientado a la consulta de información de estudiantes, con almacenamiento local mediante SQLite, recuperación de consultas almacenadas y gestión de errores de conexión.
+El cliente Android permite consultar información de estudiantes mediante un identificador. Incorpora almacenamiento local mediante SQLite para recuperar datos previamente obtenidos y conservar el último identificador consultado.
 
-### Cliente Unity
+### Cliente interactivo Unity
 
-Aplicación interactiva que permite consultar estudiantes por nombre y representar visualmente el Patronus asociado mediante elementos prefabricados (*prefabs*).
-
-## 4. Arquitectura del sistema
-
-La solución se organiza en las siguientes capas:
-
-1. **Clientes:** aplicaciones JavaFX, Android y Unity.
-2. **API REST:** recibe las peticiones y proporciona los endpoints de acceso al sistema.
-3. **Servicios:** centralizan la lógica de negocio y coordinan las operaciones.
-4. **Capa de acceso a datos:** gestiona la comunicación con los distintos conectores.
-5. **Persistencia:** almacena los datos integrados en los sistemas centrales.
-
-El flujo general de datos comprende la lectura desde las bases de origen, el tratamiento de la información, su inserción en los sistemas centrales y la consulta posterior desde los clientes.
-
-La implementación concreta de cada componente y sus relaciones se describe en el apartado de arquitectura y diagramas UML.
-
-## 5. Tecnologías utilizadas
-
-- **Python:** desarrollo del backend y lógica de acceso a datos.
-- **FastAPI:** creación de la API REST.
-- **Apache Derby:** base de datos de origen.
-- **HSQLDB:** base de datos de origen.
-- **H2:** base de datos de origen.
-- **Oracle:** base de datos de origen.
-- **MySQL/MariaDB:** persistencia central.
-- **SQLite:** persistencia central y almacenamiento local móvil.
-- **JavaFX:** desarrollo de la aplicación de escritorio.
-- **Android:** desarrollo de la aplicación móvil.
-- **Unity:** desarrollo del cliente interactivo.
-- **Git:** control de versiones y trabajo colaborativo.
-- **Docker:** gestión de servicios contenerizados, cuando corresponda.
-
-## 6. Documentación del proyecto
-
-Utiliza el índice lateral para acceder a las diferentes secciones de esta wiki.
-
-- **Arquitectura del sistema:** componentes, capas y flujo de datos.
-- **Instalación y configuración:** requisitos previos, dependencias, variables de entorno y puesta en marcha.
-- **Backend Python:** estructura del proyecto, servicios y funcionamiento de la API.
-- **Bases de datos y conectores:** configuración, consultas y persistencia.
-- **Documentación de la API:** endpoints, parámetros, respuestas y errores.
-- **Aplicación JavaFX:** configuración, funcionalidades y ejecución.
-- **Aplicación Android:** instalación, consultas, caché y funcionamiento sin conexión.
-- **Cliente Unity:** configuración, consultas y representación visual.
-- **Diagramas UML:** arquitectura e interacciones entre componentes.
-- **Pruebas y validación:** casos de prueba y evidencias.
-- **Manual de uso:** instrucciones para utilizar las aplicaciones.
-- **Decisiones técnicas:** alternativas consideradas, cambios realizados y justificación.
-- **Resolución de problemas:** errores conocidos y procedimientos de diagnóstico.
-- **Equipo y créditos:** integrantes y responsabilidades.
-
-## 7. Instalación y ejecución
-
-Para poner en marcha el proyecto, sigue el manual de instalación y configuración antes de iniciar las aplicaciones cliente.
-
-De forma general, el proceso comprende:
-
-1. Obtener el código fuente del repositorio.
-2. Instalar las herramientas y dependencias necesarias.
-3. Configurar las conexiones y las variables de entorno.
-4. Preparar las bases de datos y los servicios requeridos.
-5. Iniciar el backend y comprobar su estado.
-6. Ejecutar las aplicaciones cliente.
-7. Realizar las pruebas funcionales descritas en la documentación.
-
-Los comandos exactos, los requisitos de cada entorno y las instrucciones específicas se encuentran en la página **Instalación y configuración**.
-
-## 8. Pruebas y validación
-
-La validación del sistema debe comprobar, como mínimo:
-
-- El funcionamiento del endpoint de diagnóstico y la identificación del reto R01.
-- La conectividad y las operaciones de lectura de los conectores definidos.
-- La integración de datos en los sistemas centrales.
-- La conservación de los datos después de reiniciar los servicios.
-- La reutilización de la lógica de negocio y la separación por capas.
-- El tratamiento de datos inválidos, errores de conexión y consultas sin resultados.
-- El funcionamiento de las aplicaciones cliente.
-- La correcta configuración y ejecución del sistema siguiendo la documentación.
-
-Los resultados y las evidencias de las pruebas se recogerán en el apartado de validación.
-
-## 9. Control de versiones y trazabilidad
-
-El desarrollo se gestiona mediante Git, con un repositorio compartido y un historial de cambios que permite identificar la evolución del proyecto.
-
-La documentación recoge las decisiones técnicas relevantes, las alternativas consideradas y las soluciones adoptadas, junto con las evidencias disponibles en el historial del repositorio.
-
-## 10. Equipo de desarrollo
-
-**Proyecto:** Reto 01 — ETHAZI
-
-**Centro educativo:** [Nombre del centro]
-
-**Grupo:** [Nombre o número del grupo]
-
-**Integrantes:**
-
-- [Nombre y apellidos del integrante 1]
-- [Nombre y apellidos del integrante 2]
-- [Nombre y apellidos del integrante 3]
-- [Añadir o eliminar integrantes según corresponda]
-
-**Repositorio principal:** [Enlace al repositorio Git]
-
-**Wiki del proyecto:** [Enlace a esta documentación]
+La aplicación desarrollada en Unity permite introducir el nombre de un estudiante, consultar su información y representar visualmente el Patronus asociado mediante un prefab. También contempla mensajes para entradas incorrectas y situaciones de error.
 
 ---
 
-*Esta wiki constituye la guía de referencia para comprender, configurar, ejecutar y evaluar el proyecto Reto 01. La documentación técnica debe mantenerse sincronizada con la implementación real del sistema.*
+## 1.5. Arquitectura General
+
+La solución se organiza en varias capas que separan las responsabilidades y facilitan el mantenimiento del sistema.
+
+| Capa | Responsabilidad |
+| --- | --- |
+| **Clientes** | Proporcionar las interfaces de usuario mediante JavaFX, Android y Unity. |
+| **API** | Recibir las peticiones de los clientes y exponer las operaciones disponibles. |
+| **Servicios** | Centralizar la lógica de negocio y coordinar las operaciones de acceso a datos. |
+| **Acceso a datos** | Gestionar las conexiones y consultas a los distintos sistemas de bases de datos. |
+| **Persistencia** | Almacenar la información integrada en los sistemas centrales. |
+| **Caché móvil** | Mantener localmente los datos consultados en Android mediante SQLite. |
+
+Esta separación permite que los clientes utilicen los servicios disponibles sin tener que conocer los detalles internos de cada conector. Asimismo, favorece la reutilización de la lógica común y reduce el acoplamiento entre componentes.
+
+---
+
+## 1.6. Tecnologías Utilizadas
+
+Las tecnologías principales previstas en el proyecto son las siguientes:
+
+| Tecnología | Función dentro del proyecto |
+| --- | --- |
+| **Python** | Desarrollo del backend y de la lógica de acceso a datos. |
+| **FastAPI** | Exposición de la API REST. |
+| **Apache Derby** | Sistema de base de datos de origen. |
+| **HSQLDB** | Sistema de base de datos de origen. |
+| **H2** | Sistema de base de datos de origen. |
+| **Oracle** | Sistema de base de datos de origen. |
+| **MySQL / MariaDB** | Persistencia central de la información. |
+| **SQLite** | Persistencia central y almacenamiento local móvil, según el componente. |
+| **JavaFX** | Desarrollo de la aplicación de escritorio. |
+| **Android** | Desarrollo de la aplicación móvil. |
+| **Unity** | Desarrollo del cliente interactivo. |
+| **Git y GitHub** | Control de versiones, colaboración y documentación del proyecto. |
+
+La utilización concreta de cada tecnología depende de la configuración y de los componentes implementados. La tabla describe su función prevista dentro de la solución.
+
+---
+
+## 1.7. Usuarios y Escenarios de Uso
+
+El sistema está orientado a usuarios que necesitan consultar o gestionar información desde diferentes interfaces, así como a los integrantes del equipo responsables de su desarrollo, mantenimiento y validación.
+
+Los principales escenarios de uso son:
+
+* Consultar información almacenada en las bases de datos disponibles.
+* Integrar datos procedentes de diferentes sistemas en una estructura centralizada.
+* Gestionar registros mediante la aplicación de escritorio.
+* Consultar estudiantes desde un dispositivo móvil y recuperar información almacenada localmente.
+* Buscar estudiantes y visualizar su Patronus mediante el cliente Unity.
+* Comprobar el estado de la API y diagnosticar incidencias durante la ejecución.
+
+---
+
+## 1.8. Criterios Generales de Calidad
+
+El desarrollo del proyecto debe cumplir los requisitos técnicos del pliego y aplicar criterios básicos de calidad del software. Se consideran prioritarios los siguientes aspectos:
+
+* **Fiabilidad:** Las operaciones deben ejecutarse de forma controlada y devolver resultados coherentes.
+* **Consistencia:** Los datos deben conservar la correspondencia esperada entre los sistemas de origen y destino.
+* **Mantenibilidad:** El código debe organizarse por capas y componentes con responsabilidades claras.
+* **Reutilización:** Las operaciones comunes deben poder utilizarse desde distintos conectores sin duplicar innecesariamente la lógica.
+* **Trazabilidad:** Los cambios, decisiones técnicas y errores relevantes deben poder identificarse y documentarse.
+* **Usabilidad:** Las aplicaciones cliente deben ofrecer interfaces comprensibles y mensajes adecuados ante errores.
+* **Reproducibilidad:** La configuración y las dependencias deben documentarse para facilitar la preparación del entorno de ejecución.
+
+---
+
+## 1.9. Resultado Esperado
+
+El resultado esperado es un sistema integrado que permita acceder a diferentes bases de datos relacionales desde una arquitectura común, centralizar la información mediante el backend en Python y proporcionar varios clientes para su consulta y gestión.
+
+La solución deberá demostrar el funcionamiento del flujo completo de datos, la persistencia de la información, la correcta comunicación entre componentes y el cumplimiento de las condiciones técnicas de aceptación.
+
+La entrega se complementará con documentación técnica que describa la arquitectura, las decisiones de diseño, las pruebas realizadas, la resolución de incidencias y los procedimientos necesarios para instalar, ejecutar y mantener el sistema.
