@@ -6,7 +6,7 @@
 - [3. Instalación y configuración](./Instalación-y-configuración)
 - [4. Backend Python](./Backend-Python)
 - [5. Bases de datos y conectores](./Bases-de-datos-y-conectores)
-- [6. Documentación de la API](./Documentacion-de-la-API)
+- [6. Documentación de la API](./Documentación-de-la-API)
 - [7. Aplicación JavaFX](./Aplicacion-JavaFX)
 - [8. Aplicación Android](./Aplicacion-Android)
 - [9. Cliente Unity](./Cliente-Unity)
