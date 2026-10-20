@@ -23,9 +23,9 @@ Docker Compose automatiza la instalación y el arranque de los servicios definid
 
 Antes de iniciar la instalación, el equipo debe disponer de las siguientes herramientas:
 
-- **Git:** para descargar el repositorio del proyecto.
+- **Git:** para descargar el repositorio del proyecto. Es importante que sea una versión desde 2.5x y superior.
 - **Docker Desktop:** en Windows o macOS, o Docker Engine con Docker Compose en Linux.
-- **Java y Maven:** cuando sea necesario ejecutar o construir la aplicación JavaFX desde el código fuente.
+- **Java y Maven:** cuando sea necesario ejecutar o construir la aplicación JavaFX desde el código fuente. Tiene que ser la version de Java 21
 - **Android Studio:** para ejecutar o construir la aplicación Android.
 - **Unity Hub y Unity Editor:** para abrir, ejecutar y construir el cliente Unity.
 
