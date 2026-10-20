@@ -1,6 +1,6 @@
-# Instalación y configuración
+# 3. Instalación y configuración
 
-## 1. Introducción
+## 3.1 Introducción
 
 Este documento describe el procedimiento de instalación, configuración y puesta en marcha del proyecto Reto 01.
 
@@ -19,7 +19,7 @@ El proyecto está compuesto por los siguientes elementos:
 
 Docker Compose automatiza la instalación y el arranque de los servicios definidos en su archivo YAML. Las aplicaciones cliente se ejecutan mediante sus propios procedimientos de desarrollo o distribución.
 
-## 2. Requisitos previos
+## 3.2 Requisitos previos
 
 Antes de iniciar la instalación, el equipo debe disponer de las siguientes herramientas:
 
@@ -33,7 +33,7 @@ Las versiones de Java, Android Studio, Unity y sus dependencias deben ser compat
 
 Para ejecutar únicamente el backend y los servicios de bases de datos, no es necesario instalar Python ni sus dependencias directamente en el equipo anfitrión, ya que el backend se construye y ejecuta dentro de un contenedor Docker.
 
-## 3. Obtener el código fuente
+## 3.3 Obtener el código fuente
 
 Clona el repositorio del proyecto desde GitHub:
 
@@ -47,9 +47,9 @@ La carpeta debe contener, como mínimo, el archivo `docker-compose.yml`, la carp
 
 Comprueba que estás situado en la raíz del repositorio antes de continuar.
 
-## 4. Configuración de las variables de entorno
+## 3.4 Configuración de las variables de entorno
 
-### 4.1. Crear el archivo `.env`
+### 3.4.1. Crear el archivo `.env`
 
 El archivo `.env` contiene las variables utilizadas por Docker Compose para configurar las credenciales y los parámetros de conexión de Oracle y MariaDB.
 
@@ -77,7 +77,7 @@ Los valores anteriores son ejemplos de formato. Deben sustituirse por credencial
 
 No se deben publicar contraseñas reales en la wiki ni subir el archivo `.env` con credenciales al repositorio.
 
-### 4.2. Función de las variables
+### 3.4.2. Función de las variables
 
 **Oracle**
 
@@ -103,9 +103,9 @@ Las variables `ORACLE_HOST` y `MARIADB_HOST` del archivo `.env` pueden utilizars
 
 Los nombres de variables deben coincidir con los utilizados por el código y por el archivo YAML.
 
-## 5. Instalación y arranque mediante Docker Compose
+## 3.5 Instalación y arranque mediante Docker Compose
 
-### 5.1. Ejecutar el despliegue
+### 3.5.1. Ejecutar el despliegue
 
 Una vez clonado el repositorio y creado el archivo `.env`, abre una terminal en la raíz del proyecto y ejecuta:
 
@@ -124,7 +124,7 @@ Este comando realiza automáticamente las operaciones definidas en el archivo `d
 
 La instalación de las dependencias Python se realiza durante la construcción de la imagen del backend, siempre que el Dockerfile incluya las instrucciones correspondientes.
 
-### 5.2. Servicios y puertos
+### 3.5.2 Servicios y puertos
 
 La configuración de Docker Compose establece los siguientes servicios:
 
@@ -136,7 +136,7 @@ Estos puertos se publican en el equipo anfitrión mediante las correspondencias 
 
 El backend utiliza la red interna de Docker Compose para comunicarse con Oracle y MariaDB, utilizando los nombres de servicio correspondientes.
 
-### 5.3. Comprobar el estado de los contenedores
+### 3.5.3 Comprobar el estado de los contenedores
 
 Para comprobar que los servicios se han creado, ejecuta:
 
@@ -154,7 +154,7 @@ Estas comprobaciones permiten detectar errores durante la construcción, la inic
 
 Oracle puede tardar más tiempo en inicializarse durante el primer arranque. Debe esperarse a que el servicio esté operativo antes de comprobar las conexiones.
 
-### 5.4. Verificar el funcionamiento de la API
+### 3.5.4 Verificar el funcionamiento de la API
 
 Con los servicios iniciados, abre el navegador y accede a:
 
@@ -169,11 +169,11 @@ También debe comprobarse el endpoint de diagnóstico definido por el proyecto, 
 La instalación del backend se considerará verificada cuando la API responda correctamente y las conexiones necesarias con las bases de datos estén operativas.
 
 
-## 6. Ejecutar las aplicaciones cliente
+## 3.6 Ejecutar las aplicaciones cliente
 
 Las aplicaciones se distribuyen mediante sus respectivos ejecutables o paquetes de instalación. No es necesario abrir sus proyectos de desarrollo.
 
-### 6.1. Aplicación de escritorio JavaFX
+### 3.6.1 Aplicación de escritorio JavaFX
 
 1. Localiza el JAR ejecutable distribuido con el proyecto.
 2. Comprueba que el equipo dispone de una versión compatible de Java.
@@ -182,7 +182,7 @@ Las aplicaciones se distribuyen mediante sus respectivos ejecutables o paquetes 
 
 La aplicación debe apuntar a la dirección de la API accesible desde el ordenador donde se ejecuta.
 
-### 6.2. Aplicación móvil Android
+### 3.6.2 Aplicación móvil Android
 
 1. Localiza el APK distribuido con el proyecto.
 2. Transfiérelo al dispositivo Android si es necesario.
@@ -195,7 +195,7 @@ Si el móvil utiliza la API del ordenador, ambos dispositivos deben disponer de 
 
 La aplicación puede utilizar su almacenamiento local SQLite para recuperar información previamente guardada, según el funcionamiento implementado.
 
-### 6.3. Cliente Unity
+### 3.6.3 Cliente Unity
 
 1. Localiza el ejecutable distribuido del cliente Unity.
 2. Abre la aplicación.
@@ -205,7 +205,7 @@ La aplicación puede utilizar su almacenamiento local SQLite para recuperar info
 
 Si el cliente se ejecuta en otro ordenador, debe configurarse para acceder a la dirección de la API publicada por el equipo que aloja Docker.
 
-## 7. Detener y volver a iniciar el sistema
+## 3.7 Detener y volver a iniciar el sistema
 
 Para detener los servicios sin eliminar los contenedores:
 
@@ -225,7 +225,7 @@ Para volver a desplegar el sistema después de haberlo detenido:
 
 No se recomienda eliminar los volúmenes persistentes, ya que contienen los datos almacenados por Oracle y MariaDB.
 
-## 8. Solución de problemas
+## 3.8 Solución de problemas
 
 ### La API no está disponible
 
@@ -256,14 +256,14 @@ No se recomienda eliminar los volúmenes persistentes, ya que contienen los dato
 
 Si el problema persiste, consulta los registros de Docker o contacta con el equipo responsable del proyecto.
 
-## 9. Consideraciones de seguridad
+## 3.9 Consideraciones de seguridad
 
 - No compartas el archivo `.env` con credenciales reales.
 - No elimines los volúmenes de datos sin disponer de una copia de seguridad.
 - No expongas los puertos del sistema a redes no confiables.
 - Si la API se utiliza desde otros dispositivos, configura la red de forma adecuada y limita el acceso a los equipos autorizados.
 
-## 10. Verificación final
+## 3.10 Verificación final
 
 Antes de utilizar el proyecto, comprueba que:
 
@@ -277,7 +277,7 @@ Antes de utilizar el proyecto, comprueba que:
 - El cliente Unity se abre y puede realizar consultas.
 - Los datos necesarios se conservan entre reinicios.
 
-## 11. Resultado esperado
+## 3.11 Resultado esperado
 
 Una vez completados estos pasos, el backend y las bases de datos estarán disponibles y las aplicaciones cliente podrán utilizar los servicios del sistema.
 
