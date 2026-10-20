@@ -9,9 +9,9 @@ El desarrollo abarca diferentes áreas, entre ellas la programación, la gestió
 El equipo de desarrollo es responsable de la planificación, implementación, integración, validación y documentación de las diferentes partes del proyecto.
 
 **Integrantes del equipo:**
-- **[Aitor Barros Segura]:** [Responsabilidades y tareas realizadas].
-- **[Ivan Alonso Fajardo]:** [Responsabilidades y tareas realizadas].
-- **[Carlos René Méndez García]:** [Clases python sobre conectores, drivers, models, etc; sobre la base HSQLDB, parte visual de la aplicación Android, parte de clases python para el funcionamiento de API, y documentacion, comentación y diagramas para el proyecto].
+- **[Aitor Barros Segura].
+- **[Ivan Alonso Fajardo].
+- **[Carlos René Méndez García].
 
 *Nota: los integrantes y sus responsabilidades deben completarse según la composición real del equipo y el trabajo realizado por cada persona.*
 
