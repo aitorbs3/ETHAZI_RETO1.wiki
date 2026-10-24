@@ -12,71 +12,75 @@ El objetivo es facilitar el uso de las aplicaciones sin necesidad de disponer de
 
 Antes de utilizar cualquiera de las aplicaciones, es necesario iniciar los servicios del backend y las bases de datos mediante Docker Compose.
 
-1. Abrir una terminal en la carpeta raíz del proyecto, donde se encuentra el archivo `compose.yaml` o `docker-compose.yml`.
+1. Abrir una terminal en la carpeta raíz del proyecto, donde se encuentra `docker-compose.yml`.
 2. Ejecutar el siguiente comando:
-`docker compose up -d --build`
+   `docker compose up -d --build`
 3. Esperar a que los contenedores se inicien y los servicios de base de datos estén disponibles.
-4. Comprobar que la API responde correctamente accediendo desde un navegador a:
-`http://localhost:8000/docs`
-5. Esta dirección permite consultar la documentación interactiva de la API y comprobar las operaciones disponibles.
+4. Comprobar que la API responde accediendo a `http://localhost:8000/health`. La respuesta esperada es `{"reto":"R01","status":"ok"}`.
+5. Consultar `http://localhost:8000/docs` para ver las rutas disponibles y probarlas.
 
-*Si la API no responde inmediatamente, esperar unos segundos y volver a intentarlo mientras terminan de iniciarse los servicios.*
+_Si la API no responde inmediatamente, esperar unos segundos y volver a intentarlo mientras terminan de iniciarse los servicios._
 
 ---
 
 ## 12.3. Uso de la aplicación de escritorio (JavaFX)
 
-La aplicación de escritorio permite consultar y gestionar los datos de las bases de datos disponibles mediante una interfaz gráfica.
+La aplicación de escritorio presenta una lista unificada de estudiantes; no permite seleccionar directamente una base de datos.
 
 ### Inicio de la aplicación
 
-1. Ejecutar el archivo `.jar` distribuido para la aplicación.
-2. Esperar a que se abra la interfaz principal.
-3. Comprobar que el backend está iniciado antes de realizar operaciones que requieran conexión con la API.
+El paquete distribuido está en `DEMO_ETHAZI_RETO1.zip`, ruta interna `DEMO_ETHAZI_RETO1/Hogwarts.jar`. Es una compilación JavaFX para Windows de 64 bits y requiere Java 21 de 64 bits.
+
+Desde PowerShell, en la raíz del repositorio:
+
+```powershell
+Expand-Archive .\DEMO_ETHAZI_RETO1.zip -DestinationPath .\demo -Force
+java -jar .\demo\DEMO_ETHAZI_RETO1\Hogwarts.jar
+```
+
+Inicia Docker Compose antes de abrir el cliente. JavaFX utiliza `http://127.0.0.1:8000` de forma fija y debe ejecutarse en el mismo equipo que el backend. El ejecutable actual no permite cambiar esa dirección, por lo que no se conecta directamente a un servidor común situado en otro equipo.
 
 ### Consulta de datos
 
-1. Seleccionar la base de datos que se desea consultar.
-2. Acceder al opción de consulta correspondiente.
-3. Introducir los criterios solicitados, si procede.
-4. Ejecutar la consulta.
-5. Revisar los resultados mostrados en la interfaz.
+1. Escribir parte del nombre en el campo de búsqueda para limitar los resultados.
+2. Usar el selector de casa para filtrar la lista en la interfaz.
+3. Seleccionar un estudiante para consultar sus detalles.
 
-*El sistema contempla conectores para Apache Derby, HSQLDB, H2 y Oracle, además de sistemas centrales de persistencia como MariaDB y SQLite. Las operaciones disponibles dependerán de las opciones implementadas en la interfaz.*
+El filtro por casa es local: la API no admite `GET /students?casa=...`. Las bases históricas se consultan desde el backend; JavaFX no permite seleccionar un conector individual.
 
 ### Gestión de registros
 
-La aplicación contempla operaciones CRUD sobre las bases de datos. Estas operaciones permiten:
+La interfaz permite:
 
-* **Crear:** insertar nuevos registros cuando la interfaz lo permita.
-* **Leer:** consultar los registros existentes.
-* **Actualizar:** modificar la información de un registro.
-* **Eliminar:** borrar registros seleccionados cuando esté disponible la opción correspondiente.
+- **Crear:** añadir un estudiante nuevo de Hogwarths.
+- **Leer:** consultar estudiantes y sus detalles.
+- **Actualizar y eliminar:** operar únicamente sobre estudiantes de Hogwarths.
 
-*Antes de confirmar una modificación o eliminación, se recomienda comprobar que se ha seleccionado el registro correcto.*
+Los registros de las casas históricas son de solo lectura. Los cambios se guardan primero en SQLite y el backend intenta sincronizarlos con MariaDB.
 
 ---
 
 ## 12.4. Uso de la aplicación móvil (Android)
 
-La aplicación móvil permite consultar información de estudiantes o registros mediante un identificador, como el DNI, según las opciones disponibles en la aplicación.
+La aplicación móvil permite consultar estudiantes mediante su identificador UUID o su nombre. El identificador esperado por la API no es un DNI.
 
 ### Inicio de la aplicación
 
-1. Instalar el archivo APK proporcionado.
-2. Abrir la aplicación desde el dispositivo Android.
-3. Comprobar que el dispositivo dispone de conexión con el backend cuando se necesite realizar una consulta en línea.
-
-*Para que el dispositivo pueda acceder a la API, debe utilizar una dirección accesible desde su red. Si el backend se ejecuta en otro equipo, `localhost` no representa ese equipo desde el móvil; será necesario utilizar la dirección de red correspondiente y tener configurado el acceso.*
+1. Extraer e instalar `DEMO_ETHAZI_RETO1/Hogwarts.apk` desde `DEMO_ETHAZI_RETO1.zip` en un dispositivo Android 7.0 o posterior (API 24+).
+2. Abrir **Configurar API** en la aplicación.
+3. En un teléfono físico, indicar la URL del equipo que ejecuta Docker, por ejemplo `http://<IP-del-equipo-con-Docker>:8000/`. No se puede usar `127.0.0.1` para llegar a otro equipo.
+4. En un emulador conectado por ADB, ejecutar `adb reverse tcp:8000 tcp:8000` en el equipo anfitrión y usar `http://127.0.0.1:8000/`.
+5. Probar la conexión desde la aplicación y guardar la URL.
+6. Comprobar que el dispositivo tiene conexión de red con el backend para realizar consultas en línea.
 
 ### Consulta de información
 
-1. Introducir el identificador solicitado en el campo de búsqueda.
+1. Introducir el UUID o el nombre del estudiante en el campo de búsqueda.
 2. Ejecutar la consulta.
 3. Revisar la información que aparece en pantalla.
 4. Si es necesario, realizar otra consulta introduciendo un identificador diferente.
 
-*Si el identificador no existe o se produce un error de conexión, la aplicación debe mostrar un mensaje comprensible para el usuario.*
+_Si el identificador no existe o se produce un error de conexión, la aplicación debe mostrar un mensaje comprensible para el usuario._
 
 ### Caché y funcionamiento sin conexión
 
@@ -94,9 +98,9 @@ La aplicación desarrollada en Unity permite introducir el nombre de un estudian
 
 ### Inicio de la aplicación
 
-1. Ejecutar el archivo ejecutable distribuido para el sistema operativo correspondiente.
-2. Esperar a que se cargue la escena principal.
-3. Comprobar que aparece la interfaz de consulta.
+1. Extraer `DEMO_ETHAZI_RETO1/UNITYEXE/` de `DEMO_ETHAZI_RETO1.zip` y ejecutar `ETHAZI_R01_Unity.exe` en Windows de 64 bits. Mantén junto al ejecutable todos los archivos incluidos en esa carpeta.
+2. Iniciar Docker Compose en el mismo equipo: Unity utiliza la URL fija `http://127.0.0.1:8000` y no permite configurar un servidor remoto.
+3. Esperar a que se cargue la escena principal y aparezca la interfaz de consulta.
 
 ### Consulta de un estudiante
 
@@ -107,11 +111,11 @@ La aplicación desarrollada en Unity permite introducir el nombre de un estudian
 
 ### Gestión de errores
 
-* Si el campo está vacío o la entrada no es válida, corregirla e intentarlo de nuevo.
-* Si el estudiante no se encuentra, comprobar que el nombre se ha escrito correctamente.
-* Si aparece un error de conexión o configuración, verificar que el backend está iniciado y que la aplicación tiene configurada una dirección de API accesible.
+- Si el campo está vacío o la entrada no es válida, corregirla e intentarlo de nuevo.
+- Si el estudiante no se encuentra, comprobar que el nombre se ha escrito correctamente.
+- Si aparece un error de conexión o configuración, verificar que el backend está iniciado y que la aplicación tiene configurada una dirección de API accesible.
 
-*La aplicación está preparada para ejecutarse como una aplicación distribuida, sin necesidad de modificar el código fuente durante su utilización habitual.*
+_La aplicación está preparada para ejecutarse como una aplicación distribuida, sin necesidad de modificar el código fuente durante su utilización habitual._
 
 ---
 
@@ -122,40 +126,40 @@ Para cerrar el sistema de forma ordenada:
 1. Cerrar las aplicaciones de escritorio, móvil y Unity que se estén utilizando.
 2. Abrir una terminal en la carpeta del proyecto.
 3. Ejecutar el siguiente comando para detener los contenedores:
-`docker compose stop`
+   `docker compose stop`
 
 Este comando detiene los servicios sin eliminar los contenedores ni los volúmenes de datos.
 
 Si se desea detener y eliminar los contenedores y la red creada por Docker Compose, se puede ejecutar:
 `docker compose down`
 
-*Los volúmenes persistentes de MariaDB y Oracle no se eliminan con este último comando. No obstante, se recomienda no utilizar opciones que eliminen volúmenes si se desea conservar la información almacenada.*
+_Los volúmenes persistentes de MariaDB y Oracle no se eliminan con este último comando. No obstante, se recomienda no utilizar opciones que eliminen volúmenes si se desea conservar la información almacenada._
 
 ---
 
 ## 12.7. Resolución de problemas habituales
 
-| Problema | Posible causa | Solución recomendada |
-| --- | --- | --- |
-| **La API no responde** | El backend no se ha iniciado o todavía está arrancando. | Comprobar el estado de los contenedores con `docker compose ps` y revisar los registros con `docker compose logs backend-api`. |
-| **No se puede conectar con una base de datos** | El servicio de base de datos no está disponible o existe un problema de configuración. | Comprobar que los contenedores están activos y revisar los registros del servicio afectado. |
-| **La aplicación móvil no conecta con la API** | Se está utilizando una dirección no accesible desde el dispositivo. | Configurar la dirección de red del equipo donde se ejecuta el backend y comprobar la conectividad. |
-| **No aparecen resultados** | El identificador o nombre introducido no existe, o la consulta no devuelve registros. | Revisar los datos introducidos y volver a realizar la consulta. |
-| **La aplicación muestra un error inesperado** | Puede existir un problema de conexión, configuración o disponibilidad del servicio. | Comprobar el estado del backend y consultar los mensajes de error disponibles. |
-| **La aplicación JavaFX no se abre** | Puede faltar un entorno Java compatible con el archivo distribuido. | Comprobar los requisitos de ejecución de la versión entregada. |
+| Problema                                       | Posible causa                                                                          | Solución recomendada                                                                                                           |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **La API no responde**                         | El backend no se ha iniciado o todavía está arrancando.                                | Comprobar el estado de los contenedores con `docker compose ps` y revisar los registros con `docker compose logs backend-api`. |
+| **No se puede conectar con una base de datos** | El servicio de base de datos no está disponible o existe un problema de configuración. | Comprobar que los contenedores están activos y revisar los registros del servicio afectado.                                    |
+| **La aplicación móvil no conecta con la API**  | Se está utilizando una dirección no accesible desde el dispositivo.                    | Configurar la dirección de red del equipo donde se ejecuta el backend y comprobar la conectividad.                             |
+| **No aparecen resultados**                     | El identificador o nombre introducido no existe, o la consulta no devuelve registros.  | Revisar los datos introducidos y volver a realizar la consulta.                                                                |
+| **La aplicación muestra un error inesperado**  | Puede existir un problema de conexión, configuración o disponibilidad del servicio.    | Comprobar el estado del backend y consultar los mensajes de error disponibles.                                                 |
+| **JavaFX no se abre**                           | No hay Java 21 de 64 bits o el sistema no es Windows de 64 bits.                        | Instalar Java 21 de 64 bits y ejecutar el JAR distribuido en Windows 10/11 de 64 bits.                                           |
 
 ---
 
 ## 12.8. Recomendaciones de uso
 
-* Iniciar los servicios de Docker antes de utilizar las funciones que requieren acceso al backend.
-* Comprobar los identificadores y nombres antes de realizar consultas.
-* Verificar los registros seleccionados antes de modificarlos o eliminarlos.
-* No compartir credenciales ni modificar los archivos de configuración sin autorización.
-* Evitar eliminar los volúmenes de Docker, ya que contienen datos persistentes.
-* Ante problemas de conexión, comprobar primero el estado de la API y de los servicios de bases de datos.
+- Iniciar los servicios de Docker antes de utilizar las funciones que requieren acceso al backend.
+- Comprobar los identificadores y nombres antes de realizar consultas.
+- Verificar los registros seleccionados antes de modificarlos o eliminarlos.
+- No compartir credenciales ni modificar los archivos de configuración sin autorización.
+- Evitar eliminar los volúmenes de Docker, ya que contienen datos persistentes.
+- Ante problemas de conexión, comprobar primero el estado de la API y de los servicios de bases de datos.
 
-*Para comprobar que los datos siguen disponibles después de reiniciar los servicios, puede realizarse una verificación cruzada de persistencia mediante una nueva consulta tras volver a iniciar el sistema.*
+_Para comprobar que los datos siguen disponibles después de reiniciar los servicios, puede realizarse una verificación cruzada de persistencia mediante una nueva consulta tras volver a iniciar el sistema._
 
 ---
 
