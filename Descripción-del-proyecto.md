@@ -1,146 +1,161 @@
-# 1. Descripción del Proyecto
+# ETHAZI Reto 01 — Sistema de Interconexión de Datos
 
-## 1.1. Introducción
+Bienvenido/a a la documentación del proyecto ETHAZI Reto 01.
 
-El proyecto ETHAZI correspondiente al Reto 01 consiste en el desarrollo de un sistema de interconexión de datos capaz de integrar diferentes bases de datos relacionales en una arquitectura común. Su finalidad es facilitar el acceso, la consulta, la gestión y la persistencia de información procedente de distintos sistemas, independientemente de la tecnología de base de datos utilizada.
+ETHAZI_RETO1 integra cuatro bases de datos históricas (Derby, H2, HSQLDB y Oracle) y ofrece sus datos a través de un backend Python/FastAPI. SQLite conserva los datos locales y la cola de operaciones pendientes; MariaDB actúa como base central para las escrituras sincronizadas.
 
-La solución se basa en un backend desarrollado en Python que centraliza la lógica de acceso a datos y expone sus funcionalidades mediante una API. A través de esta arquitectura, las aplicaciones cliente pueden consultar y gestionar información sin necesidad de implementar directamente la lógica de conexión con cada base de datos.
-
-El proyecto se complementa con tres clientes: una aplicación de escritorio desarrollada con JavaFX, una aplicación móvil para Android y una aplicación interactiva desarrollada en Unity. Cada cliente proporciona una forma diferente de acceder a la información del sistema.
+La entrega incluye tres clientes: JavaFX para consultar y gestionar los registros nuevos de Hogwarths, Android para consultar estudiantes con caché local, y Unity para buscar un estudiante por nombre y representar su Patronus. Los servicios del backend y las bases de datos se inician con Docker Compose.
 
 ---
 
-## 1.2. Contexto y Problemática
+## 📌 1. Sobre el proyecto
 
-En los sistemas informáticos es habitual que la información se encuentre distribuida entre diferentes bases de datos, cada una con sus propias características, configuraciones y mecanismos de acceso. Esta diversidad puede dificultar la comunicación entre aplicaciones, la reutilización de código y la centralización de la información.
+El sistema separa la presentación de los clientes, los endpoints HTTP, la lógica de negocio y los conectores de datos. Los conectores históricos se consultan en modo lectura; las altas, modificaciones y eliminaciones están limitadas a los registros de Hogwarths. Los cambios se guardan primero en SQLite y se intenta aplicarlos en MariaDB; las operaciones que no pueden sincronizarse quedan en cola para reintentarse.
 
-El reto consiste en desarrollar una solución que permita trabajar con sistemas de bases de datos heterogéneos mediante una estructura unificada, evitando duplicaciones innecesarias de lógica y facilitando el mantenimiento del software.
+### Objetivos principales
 
-Para responder a esta necesidad, el proyecto plantea una arquitectura modular en la que las conexiones, las operaciones de acceso a datos, los servicios y la exposición de funcionalidades se organizan en capas diferenciadas.
-
----
-
-## 1.3. Objetivos del Proyecto
-
-El objetivo principal es desarrollar un sistema funcional de integración de datos que cumpla los requisitos técnicos establecidos en el pliego del Reto 01.
-
-Los objetivos específicos son:
-
-* **Integración de bases de datos:** Permitir la conexión y lectura de información desde Apache Derby, HSQLDB, H2 y Oracle.
-* **Centralización de la información:** Almacenar los datos obtenidos en los sistemas centrales previstos, MySQL o MariaDB y SQLite.
-* **Desarrollo del backend:** Implementar en Python la lógica de conexión, acceso a datos y tratamiento de la información.
-* **Exposición de una API:** Proporcionar endpoints para consultar datos, propagar información y comprobar el estado del servicio.
-* **Reutilización de código:** Desarrollar servicios comunes que puedan trabajar con diferentes conectores mediante configuración o adaptación.
-* **Desarrollo de aplicaciones cliente:** Proporcionar interfaces de acceso mediante JavaFX, Android y Unity.
-* **Persistencia local móvil:** Permitir que Android recupere información previamente almacenada en SQLite cuando no exista conexión, siempre que los datos estén disponibles en la caché.
-* **Validación y consistencia:** Comprobar que la información conserva la correspondencia esperada durante su lectura, transformación, almacenamiento y consulta.
-* **Calidad y mantenibilidad:** Organizar el proyecto de forma modular, documentar las decisiones técnicas y utilizar Git para el control de versiones y el trabajo colaborativo.
+- Integrar múltiples bases de datos de origen en un sistema común.
+- Centralizar la lógica de acceso y tratamiento de datos en el backend.
+- Exponer las operaciones mediante una API REST.
+- Almacenar y consultar información desde sistemas de persistencia centralizados.
+- Proporcionar aplicaciones cliente para diferentes entornos.
+- Garantizar la validación, coherencia y trazabilidad de los datos.
+- Facilitar la instalación, ejecución, mantenimiento y comprensión del sistema.
 
 ---
 
-## 1.4. Alcance Funcional
+## 🏗️ 2. Arquitectura del sistema
 
-El sistema contempla las siguientes funcionalidades principales:
+La solución se organiza en varias capas que colaboran para ofrecer un flujo de datos completo y coherente:
 
-### Integración y acceso a datos
+1. **Fuentes históricas:** Derby, H2, HSQLDB y Oracle; se consultan desde sus endpoints de conectores.
+2. **Backend FastAPI:** valida las solicitudes y coordina servicios y repositorios.
+3. **Persistencia local y central:** SQLite conserva los datos locales y la cola de sincronización; MariaDB recibe las operaciones pendientes.
+4. **Clientes:** JavaFX, Android y Unity consumen la API desde sus interfaces.
 
-El backend permite centralizar el acceso a las bases de datos de origen. La lógica de conexión y consulta se gestiona desde Python, con el objetivo de mantener una estructura común para trabajar con diferentes tecnologías.
+### Flujo general de datos
 
-### Tratamiento y persistencia
+Fuentes históricas → conectores de solo lectura → servicios y API → SQLite / MariaDB → clientes
 
-La información obtenida desde los conectores se procesa y se almacena en los sistemas centrales definidos en el proyecto. Posteriormente, los datos almacenados pueden consultarse para verificar su disponibilidad y consistencia.
-
-### API de comunicación
-
-La API actúa como punto de acceso a las funcionalidades del backend. Permite que los clientes se comuniquen con el sistema mediante peticiones HTTP y ofrece un mecanismo de diagnóstico para comprobar que el servicio está operativo.
-
-### Aplicación de escritorio
-
-El cliente JavaFX proporciona una interfaz para consultar y gestionar registros de las bases de datos disponibles, incluyendo las operaciones CRUD implementadas: creación, lectura, actualización y eliminación.
-
-### Aplicación móvil
-
-El cliente Android permite consultar información de estudiantes mediante un identificador. Incorpora almacenamiento local mediante SQLite para recuperar datos previamente obtenidos y conservar el último identificador consultado.
-
-### Cliente interactivo Unity
-
-La aplicación desarrollada en Unity permite introducir el nombre de un estudiante, consultar su información y representar visualmente el Patronus asociado mediante un prefab. También contempla mensajes para entradas incorrectas y situaciones de error.
+JavaFX aplica el filtro por casa en la propia interfaz; no existe un filtro `casa` en `GET /students`. La sincronización de cambios tampoco tiene un endpoint manual: se intenta desde el servicio al guardar cambios y al iniciar el backend.
 
 ---
 
-## 1.5. Arquitectura General
+## 💻 3. Aplicaciones del proyecto
 
-La solución se organiza en varias capas que separan las responsabilidades y facilitan el mantenimiento del sistema.
+El sistema dispone de diferentes aplicaciones para acceder a la información y demostrar las funcionalidades desarrolladas.
 
-| Capa | Responsabilidad |
+### Aplicación de escritorio — JavaFX
+
+Cliente de escritorio que consulta los estudiantes a través de la API y ofrece una búsqueda por nombre y un filtro local por casa.
+
+- Permite crear, modificar y eliminar únicamente estudiantes nuevos de Hogwarths; las casas históricas son de solo lectura.
+- El JAR distribuido está preparado para Windows de 64 bits y requiere Java 21.
+- La dirección de la API está fijada a `http://127.0.0.1:8000`; el cliente debe ejecutarse en el mismo equipo que el backend.
+
+### Aplicación móvil — Android
+
+Aplicación orientada a la consulta de estudiantes mediante su UUID o nombre.
+
+- Consulta de datos a través de la API.
+- Almacenamiento local de datos mediante SQLite.
+- Recuperación desde caché de consultas previamente realizadas.
+- Recuerdo del último identificador consultado.
+- Gestión de errores de conexión e identificadores inexistentes.
+
+### Cliente interactivo — Unity
+
+Aplicación interactiva que permite consultar información de estudiantes y representar visualmente su Patronus.
+
+- Búsqueda mediante el nombre del estudiante.
+- Representación visual mediante prefabs.
+- Mensajes informativos ante consultas correctas o errores.
+- El ejecutable incluido es para Windows de 64 bits.
+- La dirección de la API está fijada a `http://127.0.0.1:8000`; debe ejecutarse en el mismo equipo que el backend.
+
+---
+
+## 🛠️ 4. Tecnologías utilizadas
+
+| Tecnología          | Función                                           |
+| ------------------- | ------------------------------------------------- |
+| **Python**          | Backend y lógica de acceso a datos                |
+| **FastAPI**         | Desarrollo de la API REST                         |
+| **Apache Derby**    | Base de datos de origen                           |
+| **HSQLDB**          | Base de datos de origen                           |
+| **H2**              | Base de datos de origen                           |
+| **Oracle**          | Base de datos de origen                           |
+| **MariaDB**         | Persistencia central                              |
+| **SQLite**          | Persistencia central y almacenamiento local móvil |
+| **JavaFX**          | Aplicación de escritorio                          |
+| **Kotlin / Android**| Aplicación móvil                                  |
+| **Unity**           | Cliente interactivo                               |
+| **Git y GitHub**    | Control de versiones y colaboración               |
+| **Docker**          | Gestión y ejecución de servicios contenerizados   |
+
+---
+
+## 📚 5. Documentación del proyecto
+
+Esta Wiki está organizada para facilitar el acceso a la información técnica y funcional del sistema.
+
+| Sección | Contenido |
 | --- | --- |
-| **Clientes** | Proporcionar las interfaces de usuario mediante JavaFX, Android y Unity. |
-| **API** | Recibir las peticiones de los clientes y exponer las operaciones disponibles. |
-| **Servicios** | Centralizar la lógica de negocio y coordinar las operaciones de acceso a datos. |
-| **Acceso a datos** | Gestionar las conexiones y consultas a los distintos sistemas de bases de datos. |
-| **Persistencia** | Almacenar la información integrada en los sistemas centrales. |
-| **Caché móvil** | Mantener localmente los datos consultados en Android mediante SQLite. |
-
-Esta separación permite que los clientes utilicen los servicios disponibles sin tener que conocer los detalles internos de cada conector. Asimismo, favorece la reutilización de la lógica común y reduce el acoplamiento entre componentes.
-
----
-
-## 1.6. Tecnologías Utilizadas
-
-Las tecnologías principales previstas en el proyecto son las siguientes:
-
-| Tecnología | Función dentro del proyecto |
-| --- | --- |
-| **Python** | Desarrollo del backend y de la lógica de acceso a datos. |
-| **FastAPI** | Exposición de la API REST. |
-| **Apache Derby** | Sistema de base de datos de origen. |
-| **HSQLDB** | Sistema de base de datos de origen. |
-| **H2** | Sistema de base de datos de origen. |
-| **Oracle** | Sistema de base de datos de origen. |
-| **MySQL / MariaDB** | Persistencia central de la información. |
-| **SQLite** | Persistencia central y almacenamiento local móvil, según el componente. |
-| **JavaFX** | Desarrollo de la aplicación de escritorio. |
-| **Android** | Desarrollo de la aplicación móvil. |
-| **Unity** | Desarrollo del cliente interactivo. |
-| **Git y GitHub** | Control de versiones, colaboración y documentación del proyecto. |
-
-La utilización concreta de cada tecnología depende de la configuración y de los componentes implementados. La tabla describe su función prevista dentro de la solución.
+| [Descripción del proyecto](1-DESCRIPCIÓN-DEL-PROYECTO.md) | Objetivos, componentes y funciones incluidas |
+| [Arquitectura](2-ARQUITECTURA-DEL-SISTEMA.md) y [diagramas UML](10-DIAGRAMAS-UML.md) | Capas, conectores, persistencia y flujos reales |
+| [Instalación](3-INSTALACION-Y-CONFIGURACION.md) | Requisitos y arranque con Docker Compose |
+| [Documentación de la API](6-DOCUMENTACION-DE-LA-API.md) | Rutas disponibles, ejemplos y respuestas |
+| [Aplicación JavaFX](7-APLICACION-JAVAFX.md) y [README del cliente](../javafx/javafx-client/README.md) | Funciones, paquete distribuido y conexión |
+| [Aplicación Android](8-APLICACION-ANDROID.md) | Consulta móvil y caché local |
+| [Cliente Unity](9-CLIENTE-UNITY.md) | Consulta y representación del Patronus |
+| [Manual de uso](12-MANUAL-DE-USO.md) | Puesta en marcha y uso de los ejecutables |
+| [Pruebas y validación](11-PRUEBAS-Y-VALIDACION.md) | Casos de comprobación |
+| [Equipo y créditos](15-EQUIPO-Y-CREDITOS.md) | Integrantes, tecnologías y reconocimientos |
 
 ---
 
-## 1.7. Usuarios y Escenarios de Uso
+## 🧪 6. Pruebas y validación
 
-El sistema está orientado a usuarios que necesitan consultar o gestionar información desde diferentes interfaces, así como a los integrantes del equipo responsables de su desarrollo, mantenimiento y validación.
+La validación del sistema se centra en comprobar que los componentes funcionan correctamente tanto de forma individual como conjunta.
 
-Los principales escenarios de uso son:
+Entre los aspectos que deben verificarse se encuentran:
 
-* Consultar información almacenada en las bases de datos disponibles.
-* Integrar datos procedentes de diferentes sistemas en una estructura centralizada.
-* Gestionar registros mediante la aplicación de escritorio.
-* Consultar estudiantes desde un dispositivo móvil y recuperar información almacenada localmente.
-* Buscar estudiantes y visualizar su Patronus mediante el cliente Unity.
-* Comprobar el estado de la API y diagnosticar incidencias durante la ejecución.
+- Conectividad con las bases de datos de origen.
+- Funcionamiento de los endpoints de la API.
+- Lectura, transformación e inserción de información.
+- Persistencia de los datos tras reiniciar los servicios.
+- Coherencia entre los datos consultados y los almacenados.
+- Funcionamiento de las aplicaciones cliente.
+- Comportamiento de la caché local de la aplicación móvil.
+- Gestión de entradas incorrectas, errores de conexión y datos inexistentes.
+- Trazabilidad de las operaciones y los errores relevantes.
 
----
-
-## 1.8. Criterios Generales de Calidad
-
-El desarrollo del proyecto debe cumplir los requisitos técnicos del pliego y aplicar criterios básicos de calidad del software. Se consideran prioritarios los siguientes aspectos:
-
-* **Fiabilidad:** Las operaciones deben ejecutarse de forma controlada y devolver resultados coherentes.
-* **Consistencia:** Los datos deben conservar la correspondencia esperada entre los sistemas de origen y destino.
-* **Mantenibilidad:** El código debe organizarse por capas y componentes con responsabilidades claras.
-* **Reutilización:** Las operaciones comunes deben poder utilizarse desde distintos conectores sin duplicar innecesariamente la lógica.
-* **Trazabilidad:** Los cambios, decisiones técnicas y errores relevantes deben poder identificarse y documentarse.
-* **Usabilidad:** Las aplicaciones cliente deben ofrecer interfaces comprensibles y mensajes adecuados ante errores.
-* **Reproducibilidad:** La configuración y las dependencias deben documentarse para facilitar la preparación del entorno de ejecución.
+Los resultados y procedimientos concretos de las pruebas se recogen en la sección de validación del proyecto.
 
 ---
 
-## 1.9. Resultado Esperado
+## 🔄 7. Desarrollo y trabajo colaborativo
 
-El resultado esperado es un sistema integrado que permita acceder a diferentes bases de datos relacionales desde una arquitectura común, centralizar la información mediante el backend en Python y proporcionar varios clientes para su consulta y gestión.
+El proyecto utiliza Git y GitHub como herramientas de control de versiones y colaboración.
 
-La solución deberá demostrar el funcionamiento del flujo completo de datos, la persistencia de la información, la correcta comunicación entre componentes y el cumplimiento de las condiciones técnicas de aceptación.
+El desarrollo se organiza mediante cambios progresivos que permiten identificar la evolución del código y las decisiones técnicas adoptadas durante el proceso.
 
-La entrega se complementará con documentación técnica que describa la arquitectura, las decisiones de diseño, las pruebas realizadas, la resolución de incidencias y los procedimientos necesarios para instalar, ejecutar y mantener el sistema.
+Se presta especial atención a:
+
+- La organización modular del proyecto.
+- La separación de responsabilidades entre componentes.
+- La reutilización de servicios y lógica de acceso a datos.
+- El uso de commits descriptivos y ramas de trabajo.
+- La gestión adecuada de dependencias y archivos de configuración.
+- La protección de credenciales y otros datos sensibles.
+- La documentación de los cambios y de las decisiones técnicas relevantes.
+
+---
+
+## 🎯 8. Alcance y finalidad
+
+ETHAZI Reto 01 tiene como finalidad demostrar la capacidad de diseñar, desarrollar, integrar y documentar un sistema de software que conecta diferentes fuentes de datos y permite su utilización desde distintos clientes.
+
+La solución combina backend, persistencia, aplicaciones de escritorio, móvil e interacción visual en una arquitectura orientada a la modularidad, la reutilización y la mantenibilidad.
+
+Esta documentación sirve como referencia para comprender el funcionamiento del sistema, ponerlo en marcha, utilizar sus aplicaciones y localizar los elementos técnicos necesarios para su mantenimiento y evaluación.
