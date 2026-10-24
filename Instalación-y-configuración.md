@@ -35,11 +35,11 @@ Para ejecutar únicamente el backend y los servicios de bases de datos, no es ne
 
 Clona el repositorio del proyecto desde GitHub:
 
-    git clone [URL_DEL_REPOSITORIO]
+    git clone https://github.com/aitorbs3/ETHAZI_RETO1.git
 
 Accede a la carpeta del proyecto:
 
-    cd [CARPETA_DEL_PROYECTO]
+    cd ETHAZI_RETO1
 
 La carpeta debe contener, como mínimo, el archivo `docker-compose.yml`, la carpeta `backend` con el Dockerfile correspondiente y los directorios de datos y aplicaciones del proyecto.
 
@@ -57,16 +57,12 @@ Su estructura debe seguir el formato siguiente:
 
     # ORACLE
     ORACLE_ADMIN_PASSWORD=contraseña_administrador
-    ORACLE_HOST=localhost
-    ORACLE_PORT=1521
     ORACLE_SERVICE_NAME=FREEPDB1
     ORACLE_USER=usuario_oracle
     ORACLE_PASSWORD=contraseña_usuario_oracle
 
     # MARIADB
     MARIADB_ROOT_PASSWORD=contraseña_root
-    MARIADB_HOST=localhost
-    MARIADB_PORT=3306
     MARIADB_DATABASE=nombre_base_datos
     MARIADB_USER=usuario_mariadb
     MARIADB_PASSWORD=contraseña_usuario_mariadb
@@ -80,8 +76,6 @@ No se deben publicar contraseñas reales en la wiki ni subir el archivo `.env` c
 **Oracle**
 
 - `ORACLE_ADMIN_PASSWORD`: contraseña de administración utilizada durante la inicialización del contenedor.
-- `ORACLE_HOST`: dirección del servicio Oracle para los clientes que se conectan desde el equipo anfitrión.
-- `ORACLE_PORT`: puerto de acceso a Oracle.
 - `ORACLE_SERVICE_NAME`: nombre del servicio de Oracle; en esta configuración se utiliza `FREEPDB1` como valor predeterminado.
 - `ORACLE_USER`: usuario de aplicación creado para acceder a la base de datos.
 - `ORACLE_PASSWORD`: contraseña del usuario de aplicación.
@@ -89,17 +83,11 @@ No se deben publicar contraseñas reales en la wiki ni subir el archivo `.env` c
 **MariaDB**
 
 - `MARIADB_ROOT_PASSWORD`: contraseña del usuario administrador de MariaDB.
-- `MARIADB_HOST`: dirección de MariaDB para las conexiones externas al contenedor.
-- `MARIADB_PORT`: puerto de acceso a MariaDB.
 - `MARIADB_DATABASE`: nombre de la base de datos central.
 - `MARIADB_USER`: usuario de aplicación.
 - `MARIADB_PASSWORD`: contraseña del usuario de aplicación.
 
-**Importante:** dentro de la red de Docker Compose, el backend utiliza los nombres de servicio `oracle` y `mariadb` como hosts. Por tanto, `localhost` no debe utilizarse como host de Oracle o MariaDB desde el contenedor del backend.
-
-Las variables `ORACLE_HOST` y `MARIADB_HOST` del archivo `.env` pueden utilizarse para conexiones desde aplicaciones externas, siempre que sus respectivas configuraciones lean esas variables.
-
-Los nombres de variables deben coincidir con los utilizados por el código y por el archivo YAML.
+**Importante:** los hosts `oracle` y `mariadb` y los puertos `1521` y `3306` están definidos en `docker-compose.yml`; no se configuran con variables `*_HOST` o `*_PORT` del archivo `.env`. Dentro de la red de Docker Compose, el backend usa los nombres de servicio como hosts.
 
 ## 3.5 Instalación y arranque mediante Docker Compose
 
@@ -160,12 +148,9 @@ Con los servicios iniciados, abre el navegador y accede a:
 
 Esta dirección permite consultar la documentación interactiva de FastAPI, siempre que esté habilitada en la configuración del backend.
 
-Desde esa página se pueden consultar los endpoints disponibles y realizar peticiones de prueba.
-
-También debe comprobarse el endpoint de diagnóstico definido por el proyecto, verificando que devuelve la información esperada e identifica el reto como `R01`.
+Desde esa página se pueden consultar los endpoints disponibles y realizar peticiones de prueba. Comprueba también `http://localhost:8000/health`; la respuesta esperada es `{"reto":"R01","status":"ok"}`.
 
 La instalación del backend se considerará verificada cuando la API responda correctamente y las conexiones necesarias con las bases de datos estén operativas.
-
 
 ## 3.6 Ejecutar las aplicaciones cliente
 
@@ -173,20 +158,22 @@ Las aplicaciones se distribuyen mediante sus respectivos ejecutables o paquetes 
 
 ### 3.6.1 Aplicación de escritorio JavaFX
 
-1. Localiza el JAR ejecutable distribuido con el proyecto.
-2. Comprueba que el equipo dispone de una versión compatible de Java.
-3. Abre el archivo mediante el mecanismo de ejecución asociado o ejecuta el comando de lanzamiento proporcionado.
-4. Utiliza la interfaz para realizar las consultas disponibles.
+El ejecutable está en `DEMO_ETHAZI_RETO1.zip`, dentro de `DEMO_ETHAZI_RETO1/Hogwarts.jar`. El paquete incluye bibliotecas nativas de JavaFX para Windows; la entrega ejecutable es para Windows de 64 bits y requiere Java 21 de 64 bits.
 
-La aplicación debe apuntar a la dirección de la API accesible desde el ordenador donde se ejecuta.
+Desde la raíz del repositorio, extráelo y ejecútalo:
+
+    Expand-Archive .\DEMO_ETHAZI_RETO1.zip -DestinationPath .\demo -Force
+    java -jar .\demo\DEMO_ETHAZI_RETO1\Hogwarts.jar
+
+Inicia antes el backend mediante Docker Compose. JavaFX apunta a `http://127.0.0.1:8000`, por lo que debe ejecutarse en el mismo equipo que Docker. El ejecutable no admite configurar la URL del servidor común de secretaría ni conectarse a él desde otro equipo.
 
 ### 3.6.2 Aplicación móvil Android
 
-1. Localiza el APK distribuido con el proyecto.
+1. Extrae `Hogwarts.apk` de `DEMO_ETHAZI_RETO1.zip` (ruta interna: `DEMO_ETHAZI_RETO1/Hogwarts.apk`); requiere Android 7.0 o posterior (API 24+).
 2. Transfiérelo al dispositivo Android si es necesario.
 3. Instala la aplicación, autorizando la instalación desde esa fuente cuando el sistema lo solicite.
 4. Abre la aplicación.
-5. Comprueba que la dirección de la API está configurada correctamente.
+5. En **Configurar API**, introduce la URL que corresponda y pulsa la opción de prueba de conexión. En un teléfono físico conectado a la misma red que el backend, usa `http://<IP-del-equipo-con-Docker>:8000/`; `127.0.0.1` apuntaría al propio teléfono. En un emulador conectado por ADB, ejecuta `adb reverse tcp:8000 tcp:8000` y usa `http://127.0.0.1:8000/`.
 6. Realiza una consulta de prueba.
 
 Si el móvil utiliza la API del ordenador, ambos dispositivos deben disponer de conectividad de red entre sí. En ese caso, la dirección de la API no debe ser `localhost`, sino una dirección accesible desde el móvil.
@@ -195,11 +182,7 @@ La aplicación puede utilizar su almacenamiento local SQLite para recuperar info
 
 ### 3.6.3 Cliente Unity
 
-1. Localiza el ejecutable distribuido del cliente Unity.
-2. Abre la aplicación.
-3. Comprueba que la API está disponible.
-4. Introduce el nombre de un estudiante.
-5. Verifica que se muestra la información correspondiente y, cuando proceda, el Patronus asociado.
+El ejecutable incluido (`ETHAZI_R01_Unity.exe`) es para Windows de 64 bits. Extrae la carpeta completa `DEMO_ETHAZI_RETO1/UNITYEXE/` y conserva todos sus archivos juntos. La URL está fijada a `http://127.0.0.1:8000`, por lo que Unity también debe ejecutarse en el mismo equipo que Docker; no tiene una opción para seleccionar un servidor remoto.
 
 Si el cliente se ejecuta en otro ordenador, debe configurarse para acceder a la dirección de la API publicada por el equipo que aloja Docker.
 
@@ -242,7 +225,7 @@ No se recomienda eliminar los volúmenes persistentes, ya que contienen los dato
 ### Una aplicación no se inicia
 
 - Comprueba que el archivo distribuido corresponde a tu sistema operativo o dispositivo.
-- En JavaFX, verifica que existe una versión compatible de Java.
+- En JavaFX, utiliza Java 21 de 64 bits y ejecuta el JAR incluido en Windows de 64 bits.
 - En Android, comprueba la compatibilidad del dispositivo con el APK.
 - En Unity, verifica que se han distribuido el ejecutable y los recursos necesarios.
 
@@ -270,9 +253,9 @@ Antes de utilizar el proyecto, comprueba que:
 - El comando `docker compose up -d --build` se ha ejecutado correctamente.
 - La API está disponible en el puerto 8000.
 - Oracle y MariaDB están operativos.
-- La aplicación JavaFX se abre y puede consultar la API.
+- La aplicación JavaFX se abre en Windows de 64 bits y consulta la API en el mismo equipo.
 - La aplicación Android se instala y puede realizar consultas.
-- El cliente Unity se abre y puede realizar consultas.
+- El cliente Unity se abre en Windows de 64 bits y consulta la API en el mismo equipo.
 - Los datos necesarios se conservan entre reinicios.
 
 ## 3.11 Resultado esperado
@@ -280,4 +263,3 @@ Antes de utilizar el proyecto, comprueba que:
 Una vez completados estos pasos, el backend y las bases de datos estarán disponibles y las aplicaciones cliente podrán utilizar los servicios del sistema.
 
 El procedimiento está diseñado para que un usuario pueda iniciar el entorno y utilizar las aplicaciones distribuidas sin instalar las herramientas de desarrollo ni modificar el código fuente.
-
