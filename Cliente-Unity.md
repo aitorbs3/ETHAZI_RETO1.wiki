@@ -14,12 +14,12 @@ En esta arquitectura, Unity actúa como cliente del backend, mientras que la ges
 
 La aplicación contempla funcionalidades clave como:
 
-* **Búsqueda por nombre:** Búsqueda de estudiantes introduciendo su nombre.
-* **Consulta backend:** Consulta de información recuperada a través del backend.
-* **Representación visual:** Representación visual del Patronus mediante un prefab de Unity.
-* **Validación de entradas:** Validación de entradas para detectar valores vacíos o incorrectos.
-* **Gestión de errores:** Completa gestión de errores que muestra mensajes claros y comprensibles ante resultados nulos o problemas de conectividad.
-* **Interfaz interactiva:** Dotada de controles visuales claros para introducir datos, iniciar búsquedas y visualizar resultados, estando preparada para ejecutarse directamente durante la demostración del proyecto sin requerir modificaciones en el código fuente.
+- **Búsqueda por nombre:** Búsqueda de estudiantes introduciendo su nombre.
+- **Consulta backend:** Consulta de información recuperada a través del backend.
+- **Representación visual:** Representación visual del Patronus mediante un prefab de Unity.
+- **Validación de entradas:** Validación de entradas para detectar valores vacíos o incorrectos.
+- **Gestión de errores:** Completa gestión de errores que muestra mensajes claros y comprensibles ante resultados nulos o problemas de conectividad.
+- **Interfaz interactiva:** Dotada de controles visuales claros para introducir datos, iniciar búsquedas y visualizar resultados, estando preparada para ejecutarse directamente durante la demostración del proyecto sin requerir modificaciones en el código fuente.
 
 ---
 
@@ -29,10 +29,10 @@ Unity opera como una capa de presentación independiente del backend, encargánd
 
 ### Componentes de la Arquitectura
 
-* **Usuario e interfaz de Unity:** Campo de búsqueda, botón de acción y área de mensajes.
-* **Scripts de gestión de Unity:** Encargados de la validación, la ejecución de peticiones HTTP y el tratamiento de respuestas.
-* **API REST desarrollada con Python:** Responsable de recibir las consultas y devolver los datos estructurados.
-* **Servicios y capa de acceso a datos:** Encargados de consultar las fuentes de información originales.
+- **Usuario e interfaz de Unity:** Campo de búsqueda, botón de acción y área de mensajes.
+- **Scripts de gestión de Unity:** Encargados de la validación, la ejecución de peticiones HTTP y el tratamiento de respuestas.
+- **API REST desarrollada con Python:** Responsable de recibir las consultas y devolver los datos estructurados.
+- **Servicios y capa de acceso a datos:** Encargados de consultar las fuentes de información originales.
 
 > **Nota de comunicación:** La comunicación entre Unity y el backend se efectúa mediante peticiones HTTP, permitiendo modificar la interfaz libremente sin acoplar la lógica de base de datos dentro de Unity.
 
@@ -42,10 +42,10 @@ Unity opera como una capa de presentación independiente del backend, encargánd
 
 Para mantener la escalabilidad y facilitar la comprensión del código, el proyecto se estructura de forma modular en escenas, scripts y prefabs con responsabilidades diferenciadas. La estructura de referencia incluye:
 
-* **Escenas:** `Scenes/MainScene.unity`
-* **Scripts:** `Scripts/Student.cs`, `StudentList.cs`, `StudentSearch.cs`, `StudentAPI.cs`
-* **Prefabs:** `Prefabs/Patronus/`
-* **Recursos:** Materiales, modelos y otros recursos gráficos
+- **Escenas:** `Scenes/MainScene.unity`
+- **Scripts:** `Scripts/Student.cs`, `StudentList.cs`, `StudentSearch.cs`, `StudentAPI.cs`
+- **Prefabs:** `Prefabs/Patronus/`
+- **Recursos:** Materiales, modelos y otros recursos gráficos
 
 ---
 
@@ -53,10 +53,10 @@ Para mantener la escalabilidad y facilitar la comprensión del código, el proye
 
 El desarrollo del cliente se apoya en clases específicas para modelar los datos y orquestar las consultas:
 
-* **Clase `Student`:** Modela a un estudiante mediante los atributos `id`, `nombre`, `casa` y `especie`. Está marcada con el atributo `[Serializable]` para garantizar su compatibilidad con los procesos de serialización y deserialización de JSON en Unity.
-* **Clase `StudentList`:** Funciona como una clase contenedora que almacena un array de objetos `student` (`public Student[] estudiantes;`), adaptando de forma óptima las respuestas JSON raíz del backend al formato que Unity espera procesar.
-* **Gestión de búsquedas:** Coordina el flujo completo desde la lectura de la entrada del usuario y su validación, pasando por la petición al backend y el procesamiento de la respuesta, hasta la visualización de los datos y la instanciación del Patronus o el aviso de errores.
-* **Comunicación con la API:** Administra el envío de peticiones HTTP y diferencia claramente los errores de transporte (como servidores caídos o inaccesibles) de los resultados válidos vacíos, informando al usuario con mensajes claros y libres de tecnicismos innecesarios.
+- **Clase `Student`:** Modela a un estudiante mediante los atributos `id`, `nombre`, `casa` y `especie`. Está marcada con el atributo `[Serializable]` para garantizar su compatibilidad con los procesos de serialización y deserialización de JSON en Unity.
+- **Clase `StudentList`:** Funciona como una clase contenedora que almacena un array de objetos `student` (`public Student[] estudiantes;`), adaptando de forma óptima las respuestas JSON raíz del backend al formato que Unity espera procesar.
+- **Gestión de búsquedas:** Coordina el flujo completo desde la lectura de la entrada del usuario y su validación, pasando por la petición al backend y el procesamiento de la respuesta, hasta la visualización de los datos y la instanciación del Patronus o el aviso de errores.
+- **Comunicación con la API:** Administra el envío de peticiones HTTP y diferencia claramente los errores de transporte (como servidores caídos o inaccesibles) de los resultados válidos vacíos, informando al usuario con mensajes claros y libres de tecnicismos innecesarios.
 
 ---
 
@@ -93,7 +93,7 @@ El ciclo de ejecución sigue una secuencia estricta:
 
 ```
 
-*Si la validación o la conectividad fallan, se interrumpe el flujo y se notifica al usuario de manera adecuada.*
+_Si la validación o la conectividad fallan, se interrumpe el flujo y se notifica al usuario de manera adecuada._
 
 ---
 
@@ -101,11 +101,11 @@ El ciclo de ejecución sigue una secuencia estricta:
 
 La aplicación gestiona de forma robusta situaciones críticas como:
 
-* Campos de búsqueda vacíos o entradas inválidas.
-* Estudiantes inexistentes en la base de datos.
-* Caídas o inaccesibilidad del backend.
-* Errores en la estructura de la respuesta JSON.
-* Ausencia de un prefab configurado.
+- Campos de búsqueda vacíos o entradas inválidas.
+- Estudiantes inexistentes en la base de datos.
+- Caídas o inaccesibilidad del backend.
+- Errores en la estructura de la respuesta JSON.
+- Ausencia de un prefab configurado.
 
 Estas comprobaciones aseguran que la aplicación permanezca siempre en un estado coherente, impidiendo que una consulta fallida muestre información desactualizada o errónea de búsquedas anteriores.
 
@@ -115,10 +115,10 @@ Estas comprobaciones aseguran que la aplicación permanezca siempre en un estado
 
 Para garantizar una evaluación exitosa y sin imprevistos durante la demostración, el entorno requiere:
 
-* Tener instalada una versión compatible del editor de Unity.
-* Contar con el proyecto completo con sus recursos y scripts.
-* Tener el backend en Python configurado y en ejecución con un endpoint funcional.
-* Definir correctamente los parámetros de conexión (evitando confusiones con direcciones `localhost` en entornos distribuidos o aislados).
+- Tener instalada una versión compatible del editor de Unity.
+- Contar con el proyecto completo con sus recursos y scripts.
+- Tener el backend en Python configurado y en ejecución con un endpoint funcional.
+- Definir correctamente los parámetros de conexión (evitando confusiones con direcciones `localhost` en entornos distribuidos o aislados).
 
 ---
 
@@ -126,13 +126,13 @@ Para garantizar una evaluación exitosa y sin imprevistos durante la demostraci�
 
 El plan de verificación contempla casos de prueba específicos para:
 
-* Consultas válidas.
-* Nombres inexistentes.
-* Campos vacíos.
-* Desconexiones del backend.
-* Ausencia de prefabs.
-* Ejecuciones de búsquedas consecutivas.
-* Comprobaciones de funcionamiento directo sin requerir ediciones de código fuente.
+- Consultas válidas.
+- Nombres inexistentes.
+- Campos vacíos.
+- Desconexiones del backend.
+- Ausencia de prefabs.
+- Ejecuciones de búsquedas consecutivas.
+- Comprobaciones de funcionamiento directo sin requerir ediciones de código fuente.
 
 ---
 
@@ -140,12 +140,12 @@ El plan de verificación contempla casos de prueba específicos para:
 
 La implementación satisface plenamente las exigencias del apartado 4.9 del pliego técnico, aportando evidencias tangibles en:
 
-* Consulta por nombre.
-* Instanciación de prefabs para el Patronus.
-* Claridad de los mensajes de error.
-* Estructuración modular del proyecto.
-* Clara separación de responsabilidades entre modelo, API e interfaz.
-* Viabilidad de ejecución directa de la compilación.
+- Consulta por nombre.
+- Instanciación de prefabs para el Patronus.
+- Claridad de los mensajes de error.
+- Estructuración modular del proyecto.
+- Clara separación de responsabilidades entre modelo, API e interfaz.
+- Viabilidad de ejecución directa de la compilación.
 
 ---
 
