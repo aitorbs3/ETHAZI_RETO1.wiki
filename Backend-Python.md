@@ -8,13 +8,11 @@ El backend se ha diseñado siguiendo un patrón de arquitectura modular multicap
 
 Los objetivos principales del backend son:
 
-* Exponer una interfaz API REST documentada y estandarizada.
-* Gestionar las conexiones y consultas polimórficas hacia los distintos motores de bases de datos (`Apache Derby`, `HSQLDB`, `H2` y `Oracle`).
-* Aplicar transformaciones, validaciones y reglas de negocio sobre los datos recuperados.
-* Consolidar la información en los sistemas de almacenamiento central.
-* Garantizar la observabilidad y el diagnóstico mediante endpoints específicos requeridos por el pliego.
-
----
+- Exponer una interfaz API REST documentada y estandarizada.
+- Gestionar las conexiones y consultas polimórficas hacia los distintos motores de bases de datos (`Apache Derby`, `HSQLDB`, `H2` y `Oracle`).
+- Aplicar transformaciones, validaciones y reglas de negocio sobre los datos recuperados.
+- Consolidar la información en los sistemas de almacenamiento central.
+- Garantizar la observabilidad y el diagnóstico mediante endpoints específicos requeridos por el pliego.
 
 ## 4.2. Estructura de directorios del backend
 
@@ -46,12 +44,12 @@ Constituye el punto de entrada HTTP de la aplicación. Gestiona las solicitudes 
 
 ### Responsabilidades principales:
 
-* Recibir las peticiones HTTP (`GET`, `POST`, etc.) provenientes de JavaFX, Android y Unity.
-* Validar automáticamente los parámetros de entrada y los cuerpos de solicitud.
-* Invocar los servicios correspondientes de la capa de negocio.
-* Devolver respuestas JSON estructuradas con códigos de estado HTTP estándar.
-* Gestionar los errores de forma controlada (lanzando excepciones HTTP normalizadas como `404 Not Found` o `422 Unprocessable Entity`).
-* Exponer endpoints de diagnóstico y estado, incluyendo el identificador obligatorio `R01`.
+- Recibir las peticiones HTTP (`GET`, `POST`, etc.) provenientes de JavaFX, Android y Unity.
+- Validar automáticamente los parámetros de entrada y los cuerpos de solicitud.
+- Invocar los servicios correspondientes de la capa de negocio.
+- Devolver respuestas JSON estructuradas con códigos de estado HTTP estándar.
+- Gestionar los errores de forma controlada (lanzando excepciones HTTP normalizadas como `404 Not Found` o `422 Unprocessable Entity`).
+- Exponer endpoints de diagnóstico y estado, incluyendo el identificador obligatorio `R01`.
 
 Ejemplo esquemático del punto de entrada principal (`main.py`):
 
@@ -79,10 +77,10 @@ Los servicios contienen la lógica funcional reutilizable del sistema. Su objeti
 
 ### Funciones clave:
 
-* Orquestar el flujo de operaciones (por ejemplo, buscar un alumno en los conectores de origen y sincronizarlo con el sistema central).
-* Aplicar transformaciones y validaciones de negocio sobre los datos obtenidos.
-* Gestionar excepciones de negocio y asegurar que los recursos de las conexiones se liberen correctamente.
-* Evitar la duplicación de código entre distintas consultas equivalentes de los clientes.
+- Orquestar el flujo de operaciones (por ejemplo, buscar un alumno en los conectores de origen y sincronizarlo con el sistema central).
+- Aplicar transformaciones y validaciones de negocio sobre los datos obtenidos.
+- Gestionar excepciones de negocio y asegurar que los recursos de las conexiones se liberen correctamente.
+- Evitar la duplicación de código entre distintas consultas equivalentes de los clientes.
 
 ---
 
@@ -98,17 +96,14 @@ Gracias al uso de interfaces unificadas o factorías de conectores, la capa de s
 
 El backend implementa conectores especializados para cada entorno:
 
-* **Bases de datos de origen:**
-* *Apache Derby* (mediante controladores JDBC y `JayDeBeApi`).
-* *H2 Database* (mediante puente JDBC).
-* *HSQLDB* (mediante utilidades `SqlTool` y drivers embebidos).
-* *Oracle Database* (mediante el conector oficial de Python `oracledb`).
+- **Bases de datos de origen:**
+- _Apache Derby_ (mediante controladores JDBC y `JayDeBeApi`).
+- _H2 Database_ (mediante puente JDBC).
+- _HSQLDB_ (mediante utilidades `SqlTool` y drivers embebidos).
+- _Oracle Database_ (mediante el conector oficial de Python `oracledb`).
 
-
-* **Persistencia central:**
-* *MariaDB* y *SQLite central*, encargadas de consolidar e integrar la información recogida de los orígenes para asegurar su durabilidad tras reiniciar los servicios.
-
-
+- **Persistencia central:**
+- _MariaDB_ y _SQLite central_, encargadas de consolidar e integrar la información recogida de los orígenes para asegurar su durabilidad tras reiniciar los servicios.
 
 ---
 
@@ -116,8 +111,8 @@ El backend implementa conectores especializados para cada entorno:
 
 Para garantizar la portabilidad y la seguridad, la configuración del backend se gestiona mediante factores externos:
 
-* **Variables de entorno (`.env`):** Las rutas de bases de datos de ficheros, credenciales de Oracle/MariaDB y puertos se definen de forma externa y nunca se incrustan directamente en el código fuente (excluidas mediante `.gitignore`).
-* **Dependencias (`requirements.txt`):** El entorno de Python incluye librerías esenciales como `fastapi`, `uvicorn`, `pydantic`, `python-dotenv`, `JayDeBeApi` y `JPype1` para asegurar la comunicación fluida con los drivers Java.
+- **Variables de entorno (`.env`):** Las rutas de bases de datos de ficheros, credenciales de Oracle/MariaDB y puertos se definen de forma externa y nunca se incrustan directamente en el código fuente (excluidas mediante `.gitignore`).
+- **Dependencias (`requirements.txt`):** El entorno de Python incluye librerías esenciales como `fastapi`, `uvicorn`, `pydantic`, `python-dotenv`, `JayDeBeApi` y `JPype1` para asegurar la comunicación fluida con los drivers Java.
 
 ---
 
@@ -125,12 +120,13 @@ Para garantizar la portabilidad y la seguridad, la configuración del backend se
 
 Para mantener la robustez del backend, se han tenido en cuenta los siguientes aspectos técnicos:
 
-* **Gestión de recursos:** Uso sistemático de bloques de control y cierres de cursores/conexiones para evitar fugas de memoria o bloqueos en ficheros locales.
-* **Pruebas unitarias (`tests/`):** Cada conector cuenta con scripts de prueba específicos (como `test_derby.py`, `test_h2.py`, etc.) que permiten validar de forma aislada la conexión, la creación automática de estructuras y la correcta recuperación de registros.
-* **Trazabilidad:** Implementación de registros de logs para monitorizar el estado de arranque y los posibles errores de comunicación.
+- **Gestión de recursos:** Uso sistemático de bloques de control y cierres de cursores/conexiones para evitar fugas de memoria o bloqueos en ficheros locales.
+- **Pruebas unitarias (`tests/`):** Cada conector cuenta con scripts de prueba específicos (como `test_derby.py`, `test_h2.py`, etc.) que permiten validar de forma aislada la conexión, la creación automática de estructuras y la correcta recuperación de registros.
+- **Trazabilidad:** Implementación de registros de logs para monitorizar el estado de arranque y los posibles errores de comunicación.
 
 ---
 
 ## 4.9. Conclusión
 
 El backend en Python con FastAPI proporciona una base sólida, modular y escalable para el proyecto Reto 01. Su diseño multicapa permite aislar con éxito la complejidad de los diferentes motores de bases de datos heterogéneas, ofreciendo a las aplicaciones cliente (JavaFX, Android y Unity) una API REST limpia, segura y estandarizada para la integración y consulta centralizada de la información.
+
