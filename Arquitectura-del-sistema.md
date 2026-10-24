@@ -10,12 +10,11 @@ El sistema integra tres tipos de clientes: una aplicación de escritorio desarro
 
 Los principales objetivos de esta arquitectura son:
 
-* Integrar diferentes sistemas gestores de bases de datos.
-* Centralizar la lógica de negocio y el acceso a los datos.
-* Reutilizar los servicios independientemente del conector utilizado.
-* Persistir la información en los sistemas de almacenamiento central.
-* Facilitar el mantenimiento, las pruebas y la ampliación del sistema.
-* Permitir que las aplicaciones cliente accedan a la información mediante una interfaz común.
+- Integrar diferentes sistemas gestores de bases de datos.
+- Centralizar la lógica de negocio y el acceso a los datos.
+- Reutilizar los servicios independientemente del conector utilizado.
+- Persistir la información en los sistemas de almacenamiento central.
+- Facilitar el mantenimiento, las pruebas y la ampliación del sistema.
 
 ---
 
@@ -53,7 +52,7 @@ flowchart LR
 
     subgraph CENTRAL["Persistencia central"]
         direction TB
-        MYSQL["MySQL / MariaDB"]
+        MYSQL["MariaDB"]
         SQLITE["SQLite"]
     end
 
@@ -86,7 +85,7 @@ Esta capa contiene las aplicaciones con las que interactúa el usuario. Su respo
 
 **Aplicación de escritorio — JavaFX**
 
-Permite consultar y gestionar los datos a través de una interfaz gráfica. Según los requisitos del proyecto, debe ofrecer operaciones CRUD (crear, consultar, actualizar y eliminar) sobre las bases de datos disponibles.
+Permite buscar estudiantes por nombre y filtrar la lista por casa en la propia interfaz. La creación, modificación y eliminación se limitan a los estudiantes nuevos de Hogwarths; las bases históricas son de solo lectura.
 
 **Aplicación móvil — Android**
 
@@ -110,12 +109,12 @@ La API expone endpoints HTTP que permiten consultar información, ejecutar las o
 
 Sus responsabilidades principales son:
 
-* Recibir y procesar las solicitudes de los clientes.
-* Validar los datos de entrada.
-* Invocar los servicios correspondientes.
-* Devolver respuestas estructuradas.
-* Gestionar y comunicar los errores producidos durante las operaciones.
-* Proporcionar un endpoint de diagnóstico que identifique el reto como R01.
+- Recibir y procesar las solicitudes de los clientes.
+- Validar los datos de entrada.
+- Invocar los servicios correspondientes.
+- Devolver respuestas estructuradas.
+- Gestionar y comunicar los errores producidos durante las operaciones.
+- Proporcionar un endpoint de diagnóstico que identifique el reto como R01.
 
 **Capa de servicios**
 
@@ -131,10 +130,10 @@ Esta capa se encarga de establecer la comunicación con los distintos sistemas g
 
 El proyecto contempla los siguientes conectores de origen:
 
-* **Apache Derby**: Acceso a los datos de origen.
-* **HSQLDB**: Acceso a los datos de origen.
-* **H2**: Acceso a los datos de origen.
-* **Oracle**: Acceso a los datos de origen.
+- **Apache Derby**: Acceso a los datos de origen.
+- **HSQLDB**: Acceso a los datos de origen.
+- **H2**: Acceso a los datos de origen.
+- **Oracle**: Acceso a los datos de origen.
 
 Los conectores permiten adaptar las operaciones de acceso a las particularidades de cada sistema gestor.
 
@@ -144,56 +143,53 @@ La configuración de las conexiones debe mantenerse separada de la lógica funci
 
 ### 2.3.4. Capa de persistencia
 
-La capa de persistencia almacena la información obtenida de las bases de datos de origen y permite recuperarla posteriormente.
+El backend utiliza MariaDB como destino central de las escrituras sincronizadas y SQLite para conservar los registros locales, la caché de búsquedas y la cola de operaciones pendientes. Las bases históricas son de solo lectura. Android mantiene además una base SQLite propia para su caché en el dispositivo.
 
-El pliego establece un sistema central compuesto por los siguientes sistemas de almacenamiento:
-
-* **MySQL o MariaDB**: sistema relacional central destinado al almacenamiento de información integrada.
-* **SQLite**: sistema de almacenamiento central complementario requerido por el pliego.
-
-Además, la aplicación Android dispone de una base SQLite local propia para la caché de las consultas realizadas desde el dispositivo. Esta base local tiene una finalidad diferente de la persistencia central del backend.
-
-La solución debe comprobar que los datos almacenados en los sistemas centrales continúan disponibles después de reiniciar los servicios. Esta verificación cruzada de persistencia permite comprobar que la información no depende únicamente del estado temporal de la aplicación.
+Si MariaDB no está disponible, los cambios permanecen en la cola local para reintentarse. El backend vuelve a procesar la cola al arrancar.
 
 ---
 
 ## 2.4. Flujo de datos
 
-El flujo principal de integración de datos sigue las siguientes etapas:
+En una búsqueda por nombre, la API consulta primero SQLite y la caché. Si no hay coincidencias, el repositorio consulta las fuentes históricas y almacena los resultados para búsquedas posteriores.
 
-1. **Lectura del origen.** El backend establece una conexión con la base de datos seleccionada y recupera los registros solicitados.
-2. **Tratamiento de la información.** Los servicios procesan los resultados y aplican las transformaciones o validaciones necesarias.
-3. **Inserción en el sistema central.** Los datos se almacenan en el destino central correspondiente.
-4. **Consulta posterior.** La información persistida puede recuperarse para atender nuevas solicitudes de los clientes.
-5. **Presentación de resultados.** La API devuelve los datos al cliente solicitante, que los presenta mediante su interfaz.
+En una escritura, el backend guarda el cambio y una operación pendiente en SQLite; después intenta sincronizarla con MariaDB. Si falla, la operación se conserva para un nuevo intento al arrancar el backend.
 
-### Diagrama de secuencia del flujo de integración
+### Diagrama de secuencia de sincronización de escrituras
 
 ```mermaid
 sequenceDiagram
     actor Usuario
     participant Cliente
     participant API as API FastAPI
-    participant Servicio as Servicio de datos
-    participant Origen as Base de datos origen
-    participant Central as Persistencia central
+    participant Servicio as StudentService
+    participant Repo as StudentRepository
+    participant SQLite
+    participant Cola as PendingOperationsRepository
+    participant Sync as SyncService
+    participant MariaDB
 
-    Usuario->>Cliente: Solicita una consulta
-    Cliente->>API: Petición HTTP
-    API->>API: Validación de entrada
-    API->>Servicio: Ejecutar operación
-    Servicio->>Origen: Consultar registros
-    Origen-->>Servicio: Datos obtenidos
-    Servicio->>Servicio: Procesar y validar datos
-    Servicio->>Central: Insertar o actualizar datos
-    Central-->>Servicio: Resultado de persistencia
-    Servicio-->>API: Resultado de la operación
+    Usuario->>Cliente: Guarda un estudiante Hogwarths
+    Cliente->>API: POST /students o PUT/DELETE /students/{id}
+    API->>Servicio: Ejecuta la operación
+    Servicio->>Repo: Guarda cambio y encola operación
+    Repo->>SQLite: Transacción: estudiante y operación pendiente
+    SQLite-->>Repo: Confirmación local
+    Servicio->>Sync: sincronizar_pendientes()
+    Sync->>Cola: Lee operaciones pendientes
+    Cola->>SQLite: Consulta la cola
+    SQLite-->>Cola: Operaciones pendientes
+    Cola-->>Sync: Devuelve operaciones
+    Sync->>MariaDB: Aplica el cambio
+    alt Sincronización correcta
+        MariaDB-->>Sync: Confirmación
+        Sync->>Cola: Elimina operación procesada
+    else Error de sincronización
+        Sync->>Cola: Registra fallo y conserva operación
+    end
+    Servicio-->>API: Resultado local
     API-->>Cliente: Respuesta HTTP
-    Cliente-->>Usuario: Mostrar información
-
 ```
-
-Este diagrama representa el flujo general de integración. Las operaciones de consulta que no requieran sincronizar datos con el sistema central pueden seguir un recorrido más corto. Asimismo, las operaciones CRUD pueden tener secuencias diferentes según su finalidad y el endpoint utilizado.
 
 ---
 
@@ -213,14 +209,14 @@ En la aplicación Android existe además una comunicación interna con la base d
 
 La arquitectura sigue los siguientes principios:
 
-* **Separación de responsabilidades.** Cada capa tiene una función definida: interacción con el usuario, exposición de operaciones, lógica funcional, acceso a datos o persistencia.
-* **Modularidad.** Los componentes se organizan de forma independiente para facilitar su comprensión, mantenimiento y evolución.
-* **Reutilización.** Las operaciones comunes se implementan mediante servicios reutilizables, reduciendo la duplicación de código entre conectores.
-* **Abstracción de los conectores.** Las particularidades de los sistemas gestores se aíslan en la capa de acceso a datos siempre que sea posible.
-* **Validación y gestión de errores.** Las entradas se validan antes de ejecutar las operaciones y los errores deben comunicarse mediante respuestas comprensibles.
-* **Persistencia.** Los datos integrados deben almacenarse de forma duradera y poder recuperarse después de reiniciar los servicios.
-* **Configurabilidad.** Los parámetros de conexión y las opciones de ejecución se gestionan mediante configuración externa cuando corresponda.
-* **Trazabilidad.** Las operaciones relevantes y los errores deben generar información de diagnóstico que facilite la detección de problemas.
+- **Separación de responsabilidades.** Cada capa tiene una función definida: interacción con el usuario, exposición de operaciones, lógica funcional, acceso a datos o persistencia.
+- **Modularidad.** Los componentes se organizan de forma independiente para facilitar su comprensión, mantenimiento y evolución.
+- **Reutilización.** Las operaciones comunes se implementan mediante servicios reutilizables, reduciendo la duplicación de código entre conectores.
+- **Abstracción de los conectores.** Las particularidades de los sistemas gestores se aíslan en la capa de acceso a datos siempre que sea posible.
+- **Validación y gestión de errores.** Las entradas se validan antes de ejecutar las operaciones y los errores deben comunicarse mediante respuestas comprensibles.
+- **Persistencia.** Los datos integrados deben almacenarse de forma duradera y poder recuperarse después de reiniciar los servicios.
+- **Configurabilidad.** Los parámetros de conexión y las opciones de ejecución se gestionan mediante configuración externa cuando corresponda.
+- **Trazabilidad.** Las operaciones relevantes y los errores deben generar información de diagnóstico que facilite la detección de problemas.
 
 ---
 
@@ -228,13 +224,13 @@ La arquitectura sigue los siguientes principios:
 
 La organización propuesta aporta varias ventajas al sistema:
 
-* Permite integrar bases de datos heterogéneas desde un backend común.
-* Reduce la duplicación de lógica entre operaciones equivalentes.
-* Facilita el mantenimiento de la API y de los conectores.
-* Permite desarrollar clientes con tecnologías diferentes sin duplicar la lógica de acceso a datos.
-* Favorece la realización de pruebas independientes sobre los servicios y las conexiones.
-* Facilita la detección de errores mediante la separación de componentes.
-* Permite ampliar el sistema incorporando nuevos conectores o clientes.
+- Permite integrar bases de datos heterogéneas desde un backend común.
+- Reduce la duplicación de lógica entre operaciones equivalentes.
+- Facilita el mantenimiento de la API y de los conectores.
+- Permite desarrollar clientes con tecnologías diferentes sin duplicar la lógica de acceso a datos.
+- Favorece la realización de pruebas independientes sobre los servicios y las conexiones.
+- Facilita la detección de errores mediante la separación de componentes.
+- Permite ampliar el sistema incorporando nuevos conectores o clientes.
 
 ---
 
@@ -242,13 +238,13 @@ La organización propuesta aporta varias ventajas al sistema:
 
 Para mantener la coherencia de la arquitectura, deben tenerse en cuenta los siguientes aspectos:
 
-* Las credenciales y los parámetros sensibles no deben almacenarse directamente en el repositorio.
-* Las conexiones a las bases de datos deben gestionarse adecuadamente y liberar los recursos utilizados.
-* Las operaciones de persistencia deben controlar los errores y las transacciones cuando corresponda.
-* Los datos transferidos entre sistemas deben conservar su significado y su estructura.
-* La caché de Android debe distinguirse de la persistencia central del backend.
-* Los clientes deben gestionar los errores de conexión, las respuestas inválidas y la ausencia de resultados.
-* Las pruebas deben comprobar tanto las operaciones individuales como el flujo completo de integración.
+- Las credenciales y los parámetros sensibles no deben almacenarse directamente en el repositorio.
+- Las conexiones a las bases de datos deben gestionarse adecuadamente y liberar los recursos utilizados.
+- Las operaciones de persistencia deben controlar los errores y las transacciones cuando corresponda.
+- Los datos transferidos entre sistemas deben conservar su significado y su estructura.
+- La caché de Android debe distinguirse de la persistencia central del backend.
+- Los clientes deben gestionar los errores de conexión, las respuestas inválidas y la ausencia de resultados.
+- Las pruebas deben comprobar tanto las operaciones individuales como el flujo completo de integración.
 
 ---
 
@@ -259,3 +255,6 @@ La arquitectura del Reto 01 se basa en un backend Python con FastAPI que central
 La separación por capas permite mantener una lógica de negocio reutilizable, aislar las particularidades de cada sistema gestor y ofrecer una interfaz común a los clientes JavaFX, Android y Unity.
 
 De esta forma, el sistema proporciona una base modular para la integración de datos, su almacenamiento centralizado y su consulta desde diferentes aplicaciones.
+
+---
+
