@@ -1,6 +1,6 @@
 ## Reto 01
 
-- [Inicio](Home)
+- [Portada](Home)
 - [1. Descripción del proyecto](./Descripción-del-proyecto)
 - [2. Arquitectura del sistema](./Arquitectura-del-sistema)
 - [3. Instalación y configuración](./Instalación-y-configuración)
