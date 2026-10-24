@@ -18,7 +18,7 @@ Las pruebas se organizan en los siguientes ámbitos:
 - **Conectores de bases de datos:** verificación de la conectividad y las operaciones de lectura en los sistemas de origen.
 - **Persistencia central:** comprobación de la inserción, consulta y conservación de los datos.
 - **Integración de datos:** validación del flujo desde la lectura en origen hasta la consulta de la información almacenada.
-- **Aplicación de escritorio JavaFX:** comprobación de las consultas y las operaciones CRUD implementadas.
+- **Aplicación de escritorio JavaFX:** comprobación de búsquedas y operaciones CRUD disponibles para estudiantes de Hogwarths.
 - **Aplicación móvil Android:** validación de las consultas de estudiantes, la caché local SQLite y el comportamiento ante la falta de conexión.
 - **Cliente Unity:** comprobación de las consultas por nombre, la representación del Patronus y la gestión de errores.
 - **Arquitectura y reutilización:** revisión de la separación por capas y de la reutilización de los servicios.
@@ -106,18 +106,18 @@ Estas pruebas permiten verificar que los componentes funcionan de forma integrad
 
 ## 11.8. Pruebas de la aplicación JavaFX
 
-Se comprueba que el cliente de escritorio permite acceder a las operaciones disponibles a través del sistema y presenta correctamente los resultados.
+Los siguientes casos describen el comportamiento disponible en el cliente distribuido. Las pruebas de escritura deben ejecutarse en una instancia de prueba.
 
-| ID     | Prueba                                                 | Resultado esperado                                                           |
-| ------ | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| JFX-01 | Iniciar la aplicación                                  | La interfaz se abre correctamente.                                           |
-| JFX-02 | Consultar información de una base de datos             | Se muestran los datos obtenidos.                                             |
-| JFX-03 | Ejecutar una operación de creación                     | El registro se crea correctamente, cuando la operación está implementada.    |
-| JFX-04 | Ejecutar una operación de modificación                 | Los cambios se aplican correctamente, cuando la operación está implementada. |
-| JFX-05 | Ejecutar una operación de eliminación                  | El registro se elimina correctamente, cuando la operación está implementada. |
-| JFX-06 | Gestionar un error de conexión o una consulta inválida | Se informa del problema de forma comprensible.                               |
+| ID     | Prueba                                              | Resultado esperado                                                                    |
+| ------ | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| JFX-01 | Abrir el JAR en Windows de 64 bits con Java 21      | Se muestra la interfaz principal.                                                     |
+| JFX-02 | Buscar por nombre                                   | La lista muestra las coincidencias obtenidas mediante `GET /students`.                |
+| JFX-03 | Seleccionar una casa en el filtro                   | La tabla se filtra en JavaFX; no se envía `casa` a la API.                            |
+| JFX-04 | Crear un estudiante de Hogwarths                    | El estudiante se guarda localmente y el backend intenta sincronizarlo.                |
+| JFX-05 | Modificar o eliminar un estudiante                  | La operación se permite para Hogwarths; los registros históricos son de solo lectura. |
+| JFX-06 | Desconectar la API o realizar una consulta inválida | El cliente informa del problema sin bloquear la interfaz.                             |
 
-También se debe comprobar que la aplicación puede empaquetarse y ejecutarse en los sistemas operativos previstos, utilizando la exportación correspondiente.
+El JAR incluido está preparado para Windows de 64 bits y requiere Java 21.
 
 ## 11.9. Pruebas de la aplicación móvil Android
 
