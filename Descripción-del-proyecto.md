@@ -2,7 +2,7 @@
 
 ## 1.1. Introducción
 
-El proyecto ETHAZI correspondiente al Reto 01 consiste en el desarrollo de un sistema de interconexión de datos capaz de integrar diferentes bases de datos relacionales en una arquitectura común. Su finalidad es facilitar el acceso, la consulta, la gestión y la persistencia de información procedente de distintos sistemas, independientemente設備の tecnología de base de datos utilizada.
+El proyecto ETHAZI correspondiente al Reto 01 consiste en el desarrollo de un sistema de interconexión de datos capaz de integrar diferentes bases de datos relacionales en una arquitectura común. Su finalidad es facilitar el acceso, la consulta, la gestión y la persistencia de información procedente de distintos sistemas, independientemente de la tecnología de base de datos utilizada.
 
 La solución se basa en un backend desarrollado en Python que centraliza la lógica de acceso a datos y expone sus funcionalidades mediante una API. A través de esta arquitectura, las aplicaciones cliente pueden consultar y gestionar información sin necesidad de implementar directamente la lógica de conexión con cada base de datos.
 
